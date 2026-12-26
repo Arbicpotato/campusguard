@@ -74,7 +74,7 @@ export default function Effects() {
       if (!calm()) burst(point.current.x, point.current.y);
       if (el.tagName !== 'A' || el.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || el.origin !== location.origin) return;
       e.preventDefault();
-      start(el.pathname);
+      start(el.pathname + el.search);
     };
     const jump = e => start(e.detail);
     document.addEventListener('click', click, true);
@@ -100,7 +100,7 @@ export default function Effects() {
       <div className="wave" />
       <div className="sheet">
         <Logo className="draw" />
-        <strong>{NAMES[wipe.href] || 'CampusGuard'}</strong>
+        <strong>{NAMES[wipe.href.split('?')[0]] || 'CampusGuard'}</strong>
       </div>
     </div>
   );

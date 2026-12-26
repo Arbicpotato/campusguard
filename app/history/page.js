@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { Scanning } from '../ui/motion.js';
@@ -22,8 +23,8 @@ export default function History() {
       {!items && !error && <Scanning label="Loading your history" />}
       {items?.length === 0 && <p>Nothing yet. Check an offer and it will show up here.</p>}
       {items?.map((i, n) => (
-        <div className="card row enter" key={i.id} style={{ '--i': Math.min(n, 8) }}>
-          <div><strong>{i.title}</strong><div>{KIND[i.kind]}, {new Date(i.created_at).toLocaleString()}</div></div>
+        <div className="card row enter past" key={i.id} style={{ '--i': Math.min(n, 8) }}>
+          <div>{i.data ? <Link href={`/${i.kind}?from=${i.id}`}><strong>{i.title}</strong></Link> : <strong>{i.title}</strong>}<div>{KIND[i.kind]}, {new Date(i.created_at).toLocaleString()}</div></div>
           <b className={`chip ${tone(i.outcome)}`}>{i.outcome}</b>
         </div>
       ))}

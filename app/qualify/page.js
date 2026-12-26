@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
 import { addTask } from '../../lib/tracker.js';
 import { readFile } from '../../lib/read-file.js';
@@ -14,6 +15,8 @@ export default function Qualify() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  useSaved(old => { setNotice(old.notice); setProfile(old.profile); setResult(old.result); });
 
   async function upload(e) {
     const file = e.target.files[0];
@@ -31,7 +34,7 @@ export default function Qualify() {
     try {
       const data = await post('/api/qualify', { notice, profile });
       setResult(data);
-      record('qualify', data.title, data.verdict);
+      record('qualify', data.title, data.verdict, { notice, profile, result: data });
     } catch (err) { setError(err.message || 'Something went wrong.'); }
     setBusy(false);
   }

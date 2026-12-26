@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
 import { readFile } from '../../lib/read-file.js';
 
@@ -24,6 +25,8 @@ export default function Verify() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = key => e => setForm({ ...form, [key]: e.target.value });
+
+  useSaved(saved => { setForm(saved.form); setResult(saved.result); });
 
   async function upload(e) {
     const file = e.target.files[0];
@@ -50,7 +53,7 @@ export default function Verify() {
       const { text, company, ...answers } = form;
       const data = await post('/api/verify', { text, company, answers });
       setResult(data);
-      record('verify', data.company || 'Unnamed company', data.level);
+      record('verify', data.company || 'Unnamed company', data.level, { form, result: data });
     } catch (err) { setError(err.message || 'Something went wrong. Try again.'); }
     setBusy(false);
   }

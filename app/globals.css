@@ -272,3 +272,7 @@ h1{color:#0a0f22}
 .activity li.now{font-weight:600;animation:blink 1s ease-in-out infinite alternate}
 @keyframes blink{to{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.activity li.now{animation:none}}
+
+/* a history card with a saved result opens on click */
+.past{position:relative}
+.past a::after{content:"";position:absolute;inset:0}

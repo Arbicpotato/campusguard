@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
 
 export default function Discover() {
@@ -10,13 +11,15 @@ export default function Discover() {
   const [busy, setBusy] = useState(false);
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 
+  useSaved(saved => { setForm(saved.form); setData(saved.data); });
+
   async function find(e) {
     e.preventDefault();
     setBusy(true); setError(''); setData(null);
     try {
       const json = await post('/api/discover', form);
       setData(json);
-      record('discover', `${form.need} for ${form.course}, ${form.state}`, `${json.results.length} result(s)`);
+      record('discover', `${form.need} for ${form.course}, ${form.state}`, `${json.results.length} result(s)`, { form, data: json });
     } catch (err) { setError(err.message || 'Something went wrong.'); }
     setBusy(false);
   }
