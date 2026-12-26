@@ -32,7 +32,19 @@ const reveal = node => node?.scrollIntoView({ block: 'nearest' });
 const SILLY = [
   'Checking the orbit of the moon…', 'Interrogating a suspicious pigeon…', 'Asking the canteen uncle for his opinion…',
   'Counting the backbenchers…', 'Untangling earphones…', 'Waiting for attendance to reach 75%…',
-  'Consulting the last-bench oracle…', 'Reheating yesterday’s samosa…'
+  'Consulting the last-bench oracle…', 'Reheating yesterday’s samosa…',
+  'Negotiating with the college Wi-Fi…',
+  'Looking for the one friend who has notes…',
+  'Asking a topper, who says they didn’t study…',
+  'Decoding the professor’s handwriting…',
+  'Finishing the assignment five minutes before the deadline…',
+  'Searching for a pen that actually works…',
+  'Bribing the lab computer to start…',
+  'Waiting for the Mumbai local to be on time…',
+  'Dodging the “any doubts?” question…',
+  'Teaching a crow to read offer letters…',
+  'Checking if Mercury is in retrograde…',
+  'Stretching one Maggi packet for three people…'
 ];
 
 export function Scanning({ label }) {
