@@ -18,6 +18,25 @@ export default function Verify() {
   const [busy, setBusy] = useState(false);
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 
+  async function upload(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) return setError('Choose a file under 3 MB.');
+    setBusy(true); setError(''); setResult(null);
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const { text } = await post('/api/read', { mimeType: file.type, data });
+      setForm(f => ({ ...f, text }));
+    } catch (err) { setError(err.message || 'Could not read the file. Paste the text instead.'); }
+    setBusy(false);
+  }
+
   async function check(e) {
     e.preventDefault();
     // Point out the first blank question once; the next press goes ahead
@@ -41,6 +60,10 @@ export default function Verify() {
     <>
       <h1>Check an internship offer</h1>
       <form onSubmit={check} className="card">
+        <label>Upload a screenshot or PDF (optional)
+          <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={upload} disabled={busy} />
+        </label>
+        <small>The file is sent to Google Gemini to be read. Crop out ID and bank details first.</small>
         <label>Paste the message or offer
           <textarea rows="7" value={form.text} onChange={set('text')} required
             onInvalid={e => { e.preventDefault(); point(e.target, 'You missed the offer. Paste the message here.'); }} />
@@ -56,9 +79,9 @@ export default function Verify() {
         <label>Was there an interview or test?
           <select name="interview" value={form.interview} onChange={set('interview')}><option value="">Not yet</option><option value="yes">Yes</option><option value="no">No, selected directly</option></select>
         </label>
-        <button disabled={busy}>{busy ? 'Checking…' : 'Check now'}</button>
+        <button disabled={busy}>{busy ? 'Please wait…' : 'Check now'}</button>
       </form>
-      {busy && <Scanning label="Checking the offer" />}
+      {busy && <Scanning label="Working on the offer" />}
       {error && <p role="alert">{error}</p>}
       {result && (
         <section aria-live="polite" ref={showResult}>
