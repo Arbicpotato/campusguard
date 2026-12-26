@@ -301,3 +301,12 @@ h1{color:#0a0f22}
 .past a::after{content:"";position:absolute;inset:0}
 
 .badge{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:99px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center}
+
+/* a robot hides behind each feature button and comes out to wave only while the button is hovered or focused */
+.hideout{position:relative;display:inline-block}
+.hideout .cta{position:relative;z-index:1}
+.peek{position:absolute;left:calc(100% - 8px);bottom:0;width:88px;height:68px;overflow:hidden;pointer-events:none}
+.peek i{display:block;width:100%;height:64px;margin-top:4px;background:0 0/800% 100% no-repeat;translate:-82% 0;transition:translate .35s var(--ease)}
+.hideout:has(.cta:hover,.cta:focus-visible) .peek i{animation:peek-face 1.2s step-end infinite;translate:-8% 0}
+@keyframes peek-face{0%{background-position-x:57.143%}50%{background-position-x:71.429%}}
+@media(prefers-reduced-motion:reduce){.peek i{transition:none}.hideout:has(.cta:hover,.cta:focus-visible) .peek i{animation:none}}

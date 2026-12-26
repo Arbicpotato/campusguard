@@ -13,6 +13,9 @@ const FEATURES = [
   ['/history', 'Look back at every check', 'Each check and search is listed with its result. Only you can see your records.', 'See my history', <HistoryDemo key="h" />, 'Tap a record to open it.', 'Your records are private to you.']
 ];
 
+// The robot hiding behind each feature's button, the same one that page uses
+const PEEKERS = ['yellow', 'red', 'green', 'purple', 'orange'];
+
 // The same signs the red-flag rules look for
 const SIGNS = ['Pay a registration fee', 'Refundable security deposit', 'Share your OTP', 'Selected without an interview', 'Offer from a free email address', 'Limited seats, reply today', 'Contacted only on Telegram'];
 
@@ -50,7 +53,10 @@ export default function Home() {
           <div>
             <h2>{title}</h2>
             <p>{text}</p>
-            <Link href={href} className="cta">{action}</Link>
+            <span className="hideout">
+              <Link href={href} className="cta">{action}</Link>
+              <span className="peek" aria-hidden="true"><i style={{ backgroundImage: `url(/bot-${PEEKERS[n]}.png)` }} /></span>
+            </span>
           </div>
           <Reveal className="art">{art}<small className="hint">Example. {hint}</small></Reveal>
         </section>
