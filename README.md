@@ -14,7 +14,7 @@ Sign-in, deadlines and history use Supabase with row level security. Only signed
 - White theme with an animated logo opener that moves into the header as you scroll.
 - Page transitions on links, buttons, and the browser's Back and Forward buttons.
 - Interactive examples on the home page: tap phrases, warning signs, conditions, sites, deadlines and records. Nothing there is saved.
-- A warning-sign strip, floating sketches, and a shield in the corner that shows scroll progress, gives tips and takes you to the top.
+- A warning-sign strip, floating sketches, and a robot in the corner that waves, gives tips, reacts to risky results and opens a short FAQ when tapped.
 - Animations are reduced when the device asks for reduced motion.
 
 The UI code is in `app/ui/` and `app/globals.css`.

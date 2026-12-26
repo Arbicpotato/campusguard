@@ -1,9 +1,17 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
 import { Scanning, showResult } from '../ui/motion.js';
 
+const point = (el, message) => dispatchEvent(new CustomEvent('bot:point', { detail: { el, message } }));
+const NUDGES = {
+  paid: 'Did they ask you to pay? It is still "Not sure". Change it if you know, or press Check now again.',
+  contact: 'You missed how they contacted you. Choose one, or press Check now again.',
+  interview: 'Was there an interview or test? It is still "Not yet". Change it if needed, or press Check now again.',
+};
+
 export default function Verify() {
+  const nudged = useRef(false);
   const [form, setForm] = useState({ text: '', company: '', paid: '', contact: '', interview: '' });
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -12,6 +20,12 @@ export default function Verify() {
 
   async function check(e) {
     e.preventDefault();
+    // Point out the first blank question once; the next press goes ahead
+    const missed = !nudged.current && [...e.currentTarget.querySelectorAll('select')].find(el => !el.value);
+    if (missed) {
+      nudged.current = true;
+      return point(missed, NUDGES[missed.name]);
+    }
     setBusy(true); setError(''); setResult(null);
     try {
       const { text, company, ...answers } = form;
@@ -28,18 +42,19 @@ export default function Verify() {
       <h1>Check an internship offer</h1>
       <form onSubmit={check} className="card">
         <label>Paste the message or offer
-          <textarea rows="7" value={form.text} onChange={set('text')} required />
+          <textarea rows="7" value={form.text} onChange={set('text')} required
+            onInvalid={e => { e.preventDefault(); point(e.target, 'You missed the offer. Paste the message here.'); }} />
         </label>
         <small>Remove Aadhaar, PAN and bank details first.</small>
         <label>Company name (optional)<input value={form.company} onChange={set('company')} /></label>
         <label>Did they ask you to pay?
-          <select value={form.paid} onChange={set('paid')}><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select>
+          <select name="paid" value={form.paid} onChange={set('paid')}><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select>
         </label>
         <label>How did they contact you?
-          <select value={form.contact} onChange={set('contact')}><option value="">Choose</option><option>Email</option><option>WhatsApp</option><option>Telegram</option><option>Job portal</option></select>
+          <select name="contact" value={form.contact} onChange={set('contact')}><option value="">Choose</option><option>Email</option><option>WhatsApp</option><option>Telegram</option><option>Job portal</option></select>
         </label>
         <label>Was there an interview or test?
-          <select value={form.interview} onChange={set('interview')}><option value="">Not yet</option><option value="yes">Yes</option><option value="no">No, selected directly</option></select>
+          <select name="interview" value={form.interview} onChange={set('interview')}><option value="">Not yet</option><option value="yes">Yes</option><option value="no">No, selected directly</option></select>
         </label>
         <button disabled={busy}>{busy ? 'Checking…' : 'Check now'}</button>
       </form>
