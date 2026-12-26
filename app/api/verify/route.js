@@ -2,6 +2,8 @@ import { requireUser } from '../../../lib/require-user.js';
 import { extract, applyRules, level, domainFlag } from '../../../lib/verify.js';
 import { askLLM } from '../../../lib/llm.js';
 import { search, isLive } from '../../../lib/search.js';
+import { listReports } from '../../../lib/reports.js';
+import { investigate } from '../../../lib/agent.js';
 
 // Keep only results that name the company
 async function searchCompany(name, extra) {
@@ -43,20 +45,42 @@ export async function POST(request) {
         if (!info.company) log('Company name missing: add it and check again');
         else {
           if (!isLive()) log('Test mode: sample search results, no credits used');
-          send({ step: 'Searching the web' });
-          try {
-            sources.push(...await searchCompany(info.company, 'company official website'));
-            log(`Searched for ${info.company}`);
-              const mismatch = isLive() && domainFlag(info.email, info.company, sources);
-              if (mismatch) { flags.push(mismatch); log('Compared the email domain with the company website'); }
-            if (flags.length) { // decide to dig deeper only when something looks wrong
-              sources.push(...await searchCompany(info.company, 'internship scam complaint'));
-              log('Warning signs found, so searched for complaints');
+          let searched = false;
+          // Adds new results to the sources and returns a short summary for the AI
+          const look = async extra => {
+            const found = await searchCompany(info.company, extra);
+            searched = true;
+            sources.push(...found.filter(r => !sources.some(s => s.url === r.url)));
+            return found.slice(0, 5).map(r => ({ title: r.title, url: r.url, text: r.content.slice(0, 200) }));
+          };
+          await investigate({
+            ask: askLLM,
+            log,
+            facts: () => ({ company: info.company, email: info.email, flags: flags.map(f => f.reason) }),
+            tools: {
+              search_website: async () => {
+                send({ step: 'Searching for the official website' });
+                const found = await look('company official website');
+                log(`Searched for ${info.company}`);
+                const mismatch = isLive() && domainFlag(info.email, info.company, sources);
+                if (mismatch) { flags.push(mismatch); log(mismatch.reason); }
+                return found;
+              },
+              search_complaints: async () => {
+                send({ step: 'Searching for complaints' });
+                const found = await look('internship scam complaint');
+                log('Searched for complaints');
+                return found;
+              },
+              check_reports: async () => {
+                const reports = await listReports(info.company, request.headers.get('authorization'));
+                log(`Student reports found: ${reports.length}`);
+                return { count: reports.length, latest: reports.slice(0, 3).map(r => r.details.slice(0, 200)) };
+              }
             }
-          } catch { log('Web search failed: check the company yourself'); }
+          });
+          if (searched && !sources.length) log('No search results mentioned this company by name');
         }
-
-        if (steps.some(s => s.startsWith('Searched')) && !sources.length) log('No search results mentioned this company by name');
 
         send({
           level: level(flags), flags, steps, sources, company: info.company,

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { extract, applyRules, level, domainFlag } from './lib/verify.js';
+import { investigate } from './lib/agent.js';
 const run = (t, a = {}) => level(applyRules(t, a, extract(t).email));
 assert.equal(run('Congratulations! Pay Rs 1500 registration fee today. Mail hr.examplelabs@gmail.com'), 'High risk');
 assert.equal(run('Interview on Monday at Example Labs. There is no registration fee. Stipend Rs 8000. hr@examplelabs.in'), 'No major red flags found');
@@ -12,4 +13,16 @@ assert.equal(applyRules('See https://careers.google.com and mail hr@amazon.in').
 const site = [{ url: 'https://www.examplelabs.in/about' }];
 assert.ok(domainFlag('hr@examplelabs-jobs.com', 'Example Labs Pvt Ltd', site));
 assert.equal(domainFlag('hr@examplelabs.in', 'Example Labs', site), null);
+// Agent: runs the picked tools, and falls back when the AI fails
+async function agent(ask, flags = []) {
+  const ran = [];
+  const tools = Object.fromEntries(['search_website', 'search_complaints', 'check_reports'].map(n => [n, async () => ran.push(n)]));
+  await investigate({ ask, tools, facts: () => ({ flags }), log: () => {} });
+  return ran.join();
+}
+const picks = (...names) => async () => ({ tool: names.shift() });
+assert.equal(await agent(picks('check_reports', 'finish')), 'check_reports,search_website');
+assert.equal(await agent(picks('search_website', 'search_website')), 'search_website');
+assert.equal(await agent(async () => { throw new Error('down'); }, ['fee']), 'search_website,search_complaints');
+assert.equal(await agent(async () => null), 'search_website');
 console.log('All tests passed');

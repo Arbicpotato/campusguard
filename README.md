@@ -27,13 +27,12 @@ flowchart TD
   A[Offer text or file] --> B[Hide Aadhaar-like numbers]
   B --> C[Gemini extracts company and email]
   C --> D[Red-flag rules]
-  D --> E[Search for the company]
-  E --> F{Any warning sign?}
-  F -- Yes --> G[Search for complaints]
-  F -- No --> H[Risk level, reasons, sources]
-  G --> H
+  D --> E[AI picks the next check]
+  E --> F[Official website, complaints or student reports]
+  F --> E
+  E -- Finish or 4 steps --> H[Risk level, reasons, sources]
 ```
-The risk level and the decision to search for complaints come from fixed rules, not from the AI.
+The AI chooses which checks to run and shows a reason for each. The risk level comes only from fixed rules. The website check always runs, and if Gemini fails the standard searches run instead.
 
 | Warning sign | Points |
 |---|---|
