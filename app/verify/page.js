@@ -2,12 +2,19 @@
 import { useRef, useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
 import { Scanning, showResult } from '../ui/motion.js';
+import { readFile } from '../../lib/read-file.js';
 
 const point = (el, message) => dispatchEvent(new CustomEvent('bot:point', { detail: { el, message } }));
 const NUDGES = {
   paid: 'Did they ask you to pay? It is still "Not sure". Change it if you know, or press Check now again.',
   contact: 'You missed how they contacted you. Choose one, or press Check now again.',
   interview: 'Was there an interview or test? It is still "Not yet". Change it if needed, or press Check now again.',
+};
+
+// Made-up offer for trying the checker
+const SAMPLE = {
+  text: 'Congratulations! You are directly selected for a work from home internship at Zyntrofy Demo Labs, stipend Rs 25,000 per month. No interview needed. Pay a registration fee of Rs 1,499 today to confirm your seat. Limited slots, reply urgently on WhatsApp. Contact: hr.zyntrofy@gmail.com',
+  company: 'Zyntrofy Demo Labs', paid: 'yes', contact: 'WhatsApp', interview: 'no'
 };
 
 export default function Verify() {
@@ -22,16 +29,9 @@ export default function Verify() {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 3 * 1024 * 1024) return setError('Choose a file under 3 MB.');
     setBusy(true); setError(''); setResult(null);
     try {
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const { text } = await post('/api/read', { mimeType: file.type, data });
+      const text = await readFile(file);
       setForm(f => ({ ...f, text }));
     } catch (err) { setError(err.message || 'Could not read the file. Paste the text instead.'); }
     setBusy(false);
@@ -60,6 +60,7 @@ export default function Verify() {
     <>
       <h1>Check an internship offer</h1>
       <form onSubmit={check} className="card">
+        <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(SAMPLE); setResult(null); setError(''); }}>Try a sample scam offer</button>
         <label>Upload a screenshot or PDF (optional)
           <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={upload} disabled={busy} />
         </label>
@@ -89,6 +90,8 @@ export default function Verify() {
             <h2>{result.level}</h2>
             <div className="meter" aria-hidden="true"><i /><i /><i /></div>
             <p>This is a warning aid, not proof either way.</p>
+            <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(
+              `CampusGuard check of an internship offer${result.company ? ` from "${result.company}"` : ''}: ${result.level}.\n${result.flags.map(f => `- ${f.reason}`).join('\n')}\nThis is a warning aid, not proof. Please verify before acting.`)}`}>Share on WhatsApp</a>
           </div>
           {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul className="stagger">{result.flags.map((f, i) => <li key={f.reason} style={{ '--i': i }}>{f.reason}</li>)}</ul></div>}
           <div className="card"><h3>Agent steps</h3><ol className="stagger">{result.steps.map((s, i) => <li key={s} style={{ '--i': i }}>{s}</li>)}</ol></div>

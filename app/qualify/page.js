@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
 import { Scanning, showResult } from '../ui/motion.js';
 import { addTask } from '../../lib/tracker.js';
+import { readFile } from '../../lib/read-file.js';
 
 const FIELDS = [['course', 'Course (e.g. BE Computer)'], ['year', 'Year of study'], ['marks', 'Last exam marks or CGPA'], ['income', 'Family income per year'], ['state', 'State of domicile']];
 
@@ -13,6 +14,16 @@ export default function Qualify() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  async function upload(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true); setError(''); setResult(null); setSaved(false);
+    try { setNotice(await readFile(file)); }
+    catch (err) { setError(err.message || 'Could not read the file. Paste the text instead.'); }
+    setBusy(false);
+  }
 
   async function check(e) {
     e.preventDefault();
@@ -30,11 +41,15 @@ export default function Qualify() {
       <h1>Check your eligibility</h1>
       <p>Paste a scholarship or internship notice and add your details. See which conditions you meet.</p>
       <form onSubmit={check} className="card">
+        <label>Upload a screenshot or PDF (optional)
+          <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={upload} disabled={busy} />
+        </label>
+        <small>The file is sent to Google Gemini to be read. Crop out ID and bank details first.</small>
         <label>Paste the scholarship or internship notice<textarea rows="7" required value={notice} onChange={e => setNotice(e.target.value)} /></label>
         {FIELDS.map(([key, label]) => <label key={key}>{label}<input value={profile[key] || ''} onChange={e => setProfile({ ...profile, [key]: e.target.value })} /></label>)}
-        <button disabled={busy}>{busy ? 'Checking…' : 'Check eligibility'}</button>
+        <button disabled={busy}>{busy ? 'Please wait…' : 'Check eligibility'}</button>
       </form>
-      {busy && <Scanning label="Reading the notice" />}
+      {busy && <Scanning label="Working on the notice" />}
       {error && <p role="alert">{error}</p>}
       {result && (
         <section aria-live="polite" ref={showResult}>

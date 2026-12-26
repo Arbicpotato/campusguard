@@ -11,6 +11,13 @@ function left(due) {
 // 0 when 30 or more days away, 1 when due or overdue
 const urgency = due => Math.min(1, Math.max(0.04, 1 - (new Date(due + 'T00:00') - Date.now()) / (30 * 86400000)));
 
+// All-day Google Calendar event: the end date is the day after
+function calendarLink({ name, due }) {
+  const next = new Date(due + 'T00:00Z'); next.setUTCDate(next.getUTCDate() + 1);
+  const day = d => d.replaceAll('-', '');
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(name)}&dates=${day(due)}/${day(next.toISOString().slice(0, 10))}`;
+}
+
 export default function Track() {
   const [tasks, setTasks] = useState([]);
   const [name, setName] = useState('');
@@ -43,7 +50,8 @@ export default function Track() {
       {tasks.length === 0 && <p>No deadlines yet.</p>}
       {[...tasks].sort((a, b) => a.due.localeCompare(b.due)).map(t => (
         <div className={`card row task enter${t.done ? ' finished' : ''}${leaving === t.id ? ' leaving' : ''}`} key={t.id}>
-          <div><strong>{t.name}</strong><div>{t.due}, {t.done ? 'Done' : left(t.due)}</div></div>
+          <div><strong>{t.name}</strong><div>{t.due}, {t.done ? 'Done' : left(t.due)}</div>
+            <a href={calendarLink(t)} target="_blank" rel="noreferrer">Add to Google Calendar</a></div>
           <div className="row">
             <button onClick={() => run(() => setDone(t.id, !t.done))}>{t.done ? 'Undo' : 'Done'}</button>
             <button className="ghost" onClick={() => remove(t.id)}>Delete</button>
