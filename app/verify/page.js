@@ -5,6 +5,7 @@ import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
 import CompanyReports from '../ui/company-reports.js';
 import Translate from '../ui/translate.js';
+import Evidence from '../ui/evidence.js';
 import { readFile } from '../../lib/read-file.js';
 
 const point = (el, message) => dispatchEvent(new CustomEvent('bot:point', { detail: { el, message } }));
@@ -105,6 +106,7 @@ export default function Verify() {
             <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(
               `CampusGuard check of an internship offer${result.company ? ` from "${result.company}"` : ''}: ${result.level}.\n${result.flags.map(f => `- ${f.reason}`).join('\n')}\nThis is a warning aid, not proof. Please verify before acting.`)}`}>Share on WhatsApp</a>
           </div>
+          <Evidence trail={result.trail} score={result.score} level={result.level} />
           <Translate lines={[result.level, ...result.flags.map(f => f.reason), ...(result.flags.length ? [result.reply] : []), 'This is a warning aid, not proof either way.']} />
           {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul className="stagger">{result.flags.map((f, i) => <li key={f.reason} style={{ '--i': i }}>{f.reason}</li>)}</ul></div>}
           <CompanyReports company={result.company} />

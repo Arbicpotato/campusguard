@@ -25,4 +25,12 @@ assert.equal(await agent(picks('check_reports', 'finish')), 'check_reports,searc
 assert.equal(await agent(picks('search_website', 'search_website')), 'search_website');
 assert.equal(await agent(async () => { throw new Error('down'); }, ['fee']), 'search_website,search_complaints');
 assert.equal(await agent(async () => null), 'search_website');
+// The trail gets the AI's reason for each check and for stopping
+const notes = [], whys = [];
+const replies = [{ tool: 'check_reports', reason: 'r1' }, { tool: 'finish', reason: 'r2' }];
+await investigate({ ask: async () => replies.shift(), facts: () => ({ flags: [] }), log: () => {}, note: n => notes.push(n),
+  tools: { check_reports: async why => whys.push(why), search_website: async why => whys.push(why) } });
+assert.equal(whys[0], 'r1');
+assert.match(whys[1], /always runs/);
+assert.deepEqual(notes, [{ title: 'AI stopped checking', why: 'r2' }]);
 console.log('All tests passed');

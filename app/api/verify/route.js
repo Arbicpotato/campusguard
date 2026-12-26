@@ -41,8 +41,16 @@ export async function POST(request) {
         const flags = applyRules(text, body.answers, info.email);
         log('Applied red-flag rules');
 
+        // Evidence trail: what was checked, what came up and the points it added
+        const trail = [];
+        const note = entry => trail.push({ points: 0, ...entry });
+        const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+        note({ title: 'Read the offer', found: `Company: ${info.company || 'not found'}. Email: ${info.email || 'not found'}.` });
+        note({ title: 'Red-flag rules', found: flags.length ? count(flags.length, 'warning sign') : 'No warning signs in the text or your answers',
+          items: flags.map(f => `${f.reason} (+${f.points})`), points: flags.reduce((sum, f) => sum + f.points, 0) });
+
         const sources = [];
-        if (!info.company) log('Company name missing: add it and check again');
+        if (!info.company) { log('Company name missing: add it and check again'); note({ title: 'Web checks skipped', found: 'No company name. Add it and check again.' }); }
         else {
           if (!isLive()) log('Test mode: sample search results, no credits used');
           let searched = false;
@@ -56,25 +64,30 @@ export async function POST(request) {
           await investigate({
             ask: askLLM,
             log,
+            note,
             facts: () => ({ company: info.company, email: info.email, flags: flags.map(f => f.reason) }),
             tools: {
-              search_website: async () => {
+              search_website: async why => {
                 send({ step: 'Searching for the official website' });
                 const found = await look('company official website');
                 log(`Searched for ${info.company}`);
                 const mismatch = isLive() && domainFlag(info.email, info.company, sources);
                 if (mismatch) { flags.push(mismatch); log(mismatch.reason); }
+                note({ title: 'Searched for the official website', why, points: mismatch ? mismatch.points : 0,
+                  found: mismatch ? mismatch.reason : `${count(found.length, 'result')}${isLive() ? ' naming the company' : ' (test mode sample)'}. No domain mismatch was flagged.` });
                 return found;
               },
-              search_complaints: async () => {
+              search_complaints: async why => {
                 send({ step: 'Searching for complaints' });
                 const found = await look('internship scam complaint');
                 log('Searched for complaints');
+                note({ title: 'Searched for complaints', why, found: `${count(found.length, 'page')}${isLive() ? ' naming the company' : ' (test mode sample)'}. Read them yourself: they do not change the score.` });
                 return found;
               },
-              check_reports: async () => {
+              check_reports: async why => {
                 const reports = await listReports(info.company, request.headers.get('authorization'));
                 log(`Student reports found: ${reports.length}`);
+                note({ title: 'Read student reports', why, found: `${count(reports.length, 'approved report')}. Reports do not change the score.` });
                 return { count: reports.length, latest: reports.slice(0, 3).map(r => r.details.slice(0, 200)) };
               }
             }
@@ -83,7 +96,7 @@ export async function POST(request) {
         }
 
         send({
-          level: level(flags), flags, steps, sources, company: info.company,
+          level: level(flags), score: flags.reduce((sum, f) => sum + f.points, 0), trail, flags, steps, sources, company: info.company,
           reply: 'Thank you for the offer. Before going ahead, please share your company registration details, official website and an email from your company domain. I will not pay any fee to join.'
         });
       } catch (e) {

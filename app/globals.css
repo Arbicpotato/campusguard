@@ -288,3 +288,13 @@ h1{color:#0a0f22}
 @keyframes peek-face{0%{background-position-x:57.143%}50%{background-position-x:71.429%}}
 @media(prefers-reduced-motion:reduce){.peek i{transition:none}.hideout:has(.cta:hover,.cta:focus-visible) .peek i{animation:none}}
 
+
+/* evidence trail */
+.trail{list-style:none;margin:0;padding:0}
+.trail>li{position:relative;padding:0 0 18px 28px}
+.trail>li::before{content:'';position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--teal)}
+.trail>li::after{content:'';position:absolute;left:5px;top:19px;bottom:1px;width:2px;background:var(--line)}
+.trail>li:last-child::after{display:none}
+.trail>li.added::before{border-color:var(--bad-ink);background:var(--bad)}
+.trail p{margin:4px 0 0}
+.trail ul{margin:6px 0 0;padding-left:18px}
