@@ -1,5 +1,5 @@
 import { requireUser } from '../../../lib/require-user.js';
-import { extract, applyRules, level } from '../../../lib/verify.js';
+import { extract, applyRules, level, domainFlag } from '../../../lib/verify.js';
 import { askLLM } from '../../../lib/llm.js';
 import { search, isLive } from '../../../lib/search.js';
 
@@ -46,6 +46,8 @@ export async function POST(request) {
           try {
             sources.push(...await searchCompany(info.company, 'company official website'));
             log(`Searched for ${info.company}`);
+              const mismatch = isLive() && domainFlag(info.email, info.company, sources);
+              if (mismatch) { flags.push(mismatch); log('Compared the email domain with the company website'); }
             if (flags.length) { // decide to dig deeper only when something looks wrong
               sources.push(...await searchCompany(info.company, 'internship scam complaint'));
               log('Warning signs found, so searched for complaints');

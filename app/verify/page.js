@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
 import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
+import Translate from '../ui/translate.js';
 import { readFile } from '../../lib/read-file.js';
 
 const point = (el, message) => dispatchEvent(new CustomEvent('bot:point', { detail: { el, message } }));
@@ -96,6 +97,7 @@ export default function Verify() {
             <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(
               `CampusGuard check of an internship offer${result.company ? ` from "${result.company}"` : ''}: ${result.level}.\n${result.flags.map(f => `- ${f.reason}`).join('\n')}\nThis is a warning aid, not proof. Please verify before acting.`)}`}>Share on WhatsApp</a>
           </div>
+          <Translate lines={[result.level, ...result.flags.map(f => f.reason), ...(result.flags.length ? [result.reply] : []), 'This is a warning aid, not proof either way.']} />
           {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul className="stagger">{result.flags.map((f, i) => <li key={f.reason} style={{ '--i': i }}>{f.reason}</li>)}</ul></div>}
           <div className="card"><h3>Agent steps</h3><ol className="stagger">{result.steps.map((s, i) => <li key={s} style={{ '--i': i }}>{s}</li>)}</ol></div>
           {result.sources.length > 0 && <div className="card"><h3>Check these sources</h3><ul>{result.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></div>}

@@ -276,3 +276,5 @@ h1{color:#0a0f22}
 /* a history card with a saved result opens on click */
 .past{position:relative}
 .past a::after{content:"";position:absolute;inset:0}
+
+.badge{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:99px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center}

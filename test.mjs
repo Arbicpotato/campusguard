@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
-import { extract, applyRules, level } from './lib/verify.js';
+import { extract, applyRules, level, domainFlag } from './lib/verify.js';
 const run = (t, a = {}) => level(applyRules(t, a, extract(t).email));
 assert.equal(run('Congratulations! Pay Rs 1500 registration fee today. Mail hr.examplelabs@gmail.com'), 'High risk');
 assert.equal(run('Interview on Monday at Example Labs. There is no registration fee. Stipend Rs 8000. hr@examplelabs.in'), 'No major red flags found');
 assert.equal(run('You are selected for our internship, reply to confirm.', { interview: 'no' }), 'Be careful');
-console.log('All 3 tests passed');
+const reasons = t => applyRules(t).map(f => f.reason).join(' ');
+assert.match(reasons('Apply at https://bit.ly/abc now'), /shortened/);
+assert.match(reasons('Fill https://forms.gle/xyz'), /Google Form/);
+assert.match(reasons('Write to hr@amaz0n-careers.com'), /imitates/);
+assert.equal(applyRules('See https://careers.google.com and mail hr@amazon.in').length, 0);
+const site = [{ url: 'https://www.examplelabs.in/about' }];
+assert.ok(domainFlag('hr@examplelabs-jobs.com', 'Example Labs Pvt Ltd', site));
+assert.equal(domainFlag('hr@examplelabs.in', 'Example Labs', site), null);
+console.log('All tests passed');

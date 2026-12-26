@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import { load } from '../lib/tracker.js';
 import Logo from './ui/logo.js';
 import Effects, { go } from './ui/fx.js';
 import Doodles from './ui/decor.js';
@@ -20,6 +21,18 @@ export default function Shell({ children }) {
   const [user, setUser] = useState(undefined); // undefined = still checking
   const open = path === '/' || path === '/login';
 
+  const [soon, setSoon] = useState(0); // open deadlines in the next 7 days
+  useEffect(() => {
+    if (!user) return setSoon(0);
+    const count = () => load().then(tasks => {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      setSoon(tasks.filter(t => { const days = Math.round((new Date(t.due + 'T00:00') - today) / 86400000); return !t.done && days >= 0 && days <= 7; }).length);
+    }).catch(() => {});
+    count();
+    addEventListener('cg:tasks', count);
+    return () => removeEventListener('cg:tasks', count);
+  }, [user, path]);
+
   const nav = useRef(null);
   const [pill, setPill] = useState(null); // highlight that slides to the current page
 
@@ -32,7 +45,7 @@ export default function Shell({ children }) {
     document.fonts?.ready.then(place);
     addEventListener('resize', place);
     return () => removeEventListener('resize', place);
-  }, [path, user]);
+  }, [path, user, soon]);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, session) => setUser(session?.user ?? null));
@@ -51,7 +64,7 @@ export default function Shell({ children }) {
         <Link href="/" className="brand"><Logo /><span className="brand-text">Campus<span>Guard</span></span></Link>
         <nav ref={nav}>
           {pill && <span className="pill" style={pill} aria-hidden="true" />}
-          {LINKS.map(([href, name]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{name}</Link>)}
+          {LINKS.map(([href, name]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{name}{href === '/track' && soon > 0 && <span className="badge" title={`${soon} due this week`}>{soon}</span>}</Link>)}
           {user
             ? <button className="signout" onClick={async () => { await supabase.auth.signOut(); go('/'); }}>Sign out</button>
             : <Link href="/login" className="signin">Sign in</Link>}

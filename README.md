@@ -35,4 +35,4 @@ The UI code is in `app/ui/` and `app/globals.css`.
 Import the repo, add the variables from `.env.example`, set `TAVILY_LIVE=true`.
 
 ## Limits
-Results are aids, not guarantees. Confirm with the provider. Uploads accept PNG, JPG, WEBP and PDF under 3 MB.
+Results are aids, not guarantees. Confirm with the provider. Uploads accept PNG, JPG, WEBP and PDF under 3 MB. Hindi and Marathi text is machine translated.
