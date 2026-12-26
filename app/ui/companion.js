@@ -2,7 +2,9 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-// Frames in public/bot.png, left to right
+// Each page has its own robot; other pages use the blue one (bot.png)
+const BOTS = { '/verify': 'yellow', '/qualify': 'red', '/discover': 'green', '/track': 'purple', '/history': 'orange' };
+// Frames in every bot sheet, left to right
 const REST = 0, BLINK = 1, TALK = 3, WAVE_A = 4, WAVE_B = 5, POINT = 6, WORRIED = 7;
 const PAGE_TIPS = {
   '/verify': 'Paste the offer here, then press Check now.',
@@ -10,6 +12,7 @@ const PAGE_TIPS = {
   '/discover': 'Search for schemes from here.',
   '/track': 'Keep your deadlines here.',
   '/history': 'Your past checks are listed here.',
+  '/reports': 'Report a scam offer here to warn other students.',
 };
 // Prewritten questions and answers for each page: edit these to change the FAQ
 const FAQ = {
@@ -44,6 +47,11 @@ const FAQ = {
   '/history': [
     ['What is listed here?', 'Your offer checks, eligibility checks and scheme searches.'],
     ['How far back does it go?', 'It shows your latest 50.'],
+  ],
+  '/reports': [
+    ['When will my report appear?', 'Only after it is reviewed.'],
+    ['Are these reports proven?', 'No. They are students’ own accounts.'],
+    ['What should I leave out?', 'Names of people, phone numbers and ID details.'],
   ],
 };
 const WARNING = 'I found warning signs. Read why before you reply.';
@@ -163,7 +171,7 @@ export default function Companion() {
       <p className={faq || open || guide ? 'show' : ''} aria-live="polite">{faq ? answer || 'Pick a question and I will answer.' : tip}</p>
       <button type="button" className="bot" aria-label="Common questions" aria-expanded={faq} onClick={() => setFaq(!faq)}>
         {/* The pointing frame faces right, so mirror it to point into the page */}
-        <span style={{ backgroundPositionX: `${frame * 100 / 7}%`, scale: frame === POINT && !guide?.side ? '-1 1' : 'none' }} />
+        <span style={{ backgroundImage: `url(/${BOTS[path] ? `bot-${BOTS[path]}` : 'bot'}.png)`, backgroundPositionX: `${frame * 100 / 7}%`, scale: frame === POINT && !guide?.side ? '-1 1' : 'none' }} />
       </button>
     </div>
   );

@@ -4,7 +4,7 @@ A student assistant that checks internship offers, explains eligibility, finds o
 
 Built for AI Agent Hackathon 2026 by Cosmicraft Labs (open innovation track).
 
-**Live app:** ADD-YOUR-LINK-HERE
+**Live app:** https://campusguard-arbicpotato.vercel.app
 
 ## Problem
 Students meet fake internship offers, confusing eligibility rules and missed deadlines.
@@ -71,7 +71,14 @@ Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true
 3. Choose **Load unpacked** and pick the `extension` folder.
 4. Select offer text on any page, right-click and choose **Check with CampusGuard**.
 
+## WhatsApp bot
+Send an offer's text and get the risk level and reasons. It uses the red-flag rules only, without company search or file reading.
+1. In the Twilio console, open the WhatsApp sandbox and join it from your phone.
+2. Set `TWILIO_AUTH_TOKEN` and `WHATSAPP_WEBHOOK_URL` (`https://your-site/api/whatsapp`) on Vercel, then redeploy.
+3. Set the same address as the sandbox's incoming message webhook, using POST.
+
 ## Privacy
+- WhatsApp messages pass through Twilio. CampusGuard does not store them.
 - Uploaded files and pasted text are sent to Google Gemini. Company names and search details are sent to Tavily.
 - History stores your pasted text and profile details in Supabase, with Aadhaar-like numbers hidden.
 - Remove ID and bank details before uploading: numbers inside files are not hidden before Gemini reads them.
@@ -83,4 +90,4 @@ Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true
 - Company search can match a different firm with a similar name.
 
 ## Future scope
-WhatsApp bot, email deadline reminders and more languages.
+Email deadline reminders and more languages.
