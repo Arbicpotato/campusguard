@@ -33,7 +33,11 @@ export default function Login() {
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" required minLength="6" autoComplete={isNew ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Create account' : 'Sign in'}</button>
-        <button type="button" className="ghost" onClick={google}>Continue with Google</button>
+        <button type="button" className="ghost" onClick={google}>
+          {/* Google's official icon goes in public/google.png; hidden until the file is there */}
+          <img src="/google.png" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 10 }} onError={e => { e.target.hidden = true; }} />
+          Continue with Google
+        </button>
         {message && <p role="alert">{message}</p>}
       </form>
       <button className="plain" onClick={() => { setNew(!isNew); setMessage(''); }}>{isNew ? 'I already have an account' : 'Create a new account'}</button>
