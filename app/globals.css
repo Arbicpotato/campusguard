@@ -265,3 +265,10 @@ h1{color:#0a0f22}
 .feature{border:0;border-radius:24px;padding:48px 28px;margin-bottom:20px}
 .feature:nth-of-type(2){background:#f1fbf6}.feature:nth-of-type(3){background:#f6f4fd}.feature:nth-of-type(4){background:#fffaea}.feature:nth-of-type(5){background:#fff4f2}.feature:nth-of-type(6){background:#f2f8ff}
 @media(max-width:780px){.feature{padding:32px 16px}}
+
+/* live activity panel */
+.activity{position:fixed;left:10px;bottom:10px;z-index:9;width:min(260px,calc(100vw - 120px));max-height:40vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:0 16px 40px -12px #0a6b7860}
+.activity ol{margin:6px 0;padding-left:18px}
+.activity li.now{font-weight:600;animation:blink 1s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.activity li.now{animation:none}}

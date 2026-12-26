@@ -29,8 +29,16 @@ export function Reveal({ className = '', children }) {
 const reveal = node => node?.scrollIntoView({ block: 'nearest' });
 
 // Shown while a check or search is running
+const SILLY = [
+  'Checking the orbit of the moon…', 'Interrogating a suspicious pigeon…', 'Asking the canteen uncle for his opinion…',
+  'Counting the backbenchers…', 'Untangling earphones…', 'Waiting for attendance to reach 75%…',
+  'Consulting the last-bench oracle…', 'Reheating yesterday’s samosa…'
+];
+
 export function Scanning({ label }) {
-  return <div className="scanning" role="status" ref={reveal}><Logo className="loop" /><span>{label}</span></div>;
+  const [n, setN] = useState(0); // same on server and browser, shuffled after loading
+  useEffect(() => { setN(Math.floor(Math.random() * SILLY.length)); const t = setInterval(() => setN(i => (i + 1) % SILLY.length), 2200); return () => clearInterval(t); }, []);
+  return <div className="scanning" role="status" ref={reveal}><Logo className="loop" /><span>{label}</span><small aria-hidden="true">{SILLY[n]}</small></div>;
 }
 
 // Ref that brings a new result into view

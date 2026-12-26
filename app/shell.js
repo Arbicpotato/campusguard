@@ -7,6 +7,7 @@ import Logo from './ui/logo.js';
 import Effects, { go } from './ui/fx.js';
 import Doodles from './ui/decor.js';
 import Companion from './ui/companion.js';
+import Activity from './ui/activity.js';
 import Eggs from './ui/eggs.js';
 import { Scanning } from './ui/motion.js';
 
@@ -44,6 +45,7 @@ export default function Shell({ children }) {
       <Effects />
       <Eggs />
       <Companion />
+      <Activity />
       {path !== '/' && <Doodles items={SIDES} className="backdrop" />}
       <header>
         <Link href="/" className="brand"><Logo /><span className="brand-text">Campus<span>Guard</span></span></Link>
