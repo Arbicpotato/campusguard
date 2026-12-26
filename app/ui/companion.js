@@ -91,10 +91,13 @@ export default function Companion() {
       field.addEventListener('input', done);
       field.scrollIntoView({ block: 'center' });
       field.focus({ preventScroll: true });
-      const box = field.getBoundingClientRect();
-      const room = document.documentElement.clientWidth;
       setFaq(false);
-      setGuide({ message: detail.message, right: Math.max(0, Math.min(room - 240, room - box.left - box.width / 2 - 120)) });
+      // Stand beside the form if the margin is wide enough, else above the field's label: never over the button
+      const box = field.getBoundingClientRect();
+      const edge = (field.closest('form') || field).getBoundingClientRect().left;
+      const side = edge >= 250;
+      const top = side ? box.bottom + 8 : (field.closest('label') || field).getBoundingClientRect().top - 6;
+      setGuide({ message: detail.message, side, style: { top: top + scrollY, left: side ? edge - 248 : 10 } });
     };
     addEventListener('bot:point', point);
     return () => { removeEventListener('bot:point', point); done(); };
@@ -147,7 +150,7 @@ export default function Companion() {
   }, [faq, talking, guide, risky, waving, open]);
 
   return (
-    <div className={guide ? 'companion guide' : 'companion'} style={guide ? { right: guide.right } : undefined}>
+    <div className={guide ? `companion guide ${guide.side ? 'side' : 'above'}` : 'companion'} style={guide?.style}>
       {faq && (
         <section className="faq" aria-label="Common questions">
           <header>
@@ -160,7 +163,7 @@ export default function Companion() {
       <p className={faq || open || guide ? 'show' : ''} aria-live="polite">{faq ? answer || 'Pick a question and I will answer.' : tip}</p>
       <button type="button" className="bot" aria-label="Common questions" aria-expanded={faq} onClick={() => setFaq(!faq)}>
         {/* The pointing frame faces right, so mirror it to point into the page */}
-        <span style={{ backgroundPositionX: `${frame * 100 / 7}%`, scale: frame === POINT ? '-1 1' : 'none' }} />
+        <span style={{ backgroundPositionX: `${frame * 100 / 7}%`, scale: frame === POINT && !guide?.side ? '-1 1' : 'none' }} />
       </button>
     </div>
   );
