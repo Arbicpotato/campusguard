@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "CampusGuard",
+  "version": "1.0",
+  "description": "Select an internship offer on any page and check it with CampusGuard.",
+  "permissions": ["contextMenus"],
+  "background": { "service_worker": "background.js" }
+}

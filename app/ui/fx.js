@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Logo from './logo.js';
 
-const NAMES = { '/': 'Home', '/verify': 'Verify', '/qualify': 'Qualify', '/discover': 'Discover', '/track': 'Track', '/history': 'History', '/login': 'Sign in' };
+const NAMES = { '/': 'Home', '/verify': 'Verify', '/qualify': 'Qualify', '/discover': 'Discover', '/track': 'Track', '/history': 'History', '/reports': 'Reports', '/login': 'Sign in' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Navigate from code with the same transition as a link click

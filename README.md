@@ -24,6 +24,12 @@ The UI code is in `app/ui/` and `app/globals.css`.
 - Scroll to the very bottom of the home page.
 - Tap a floating sketch.
 
+## Browser extension
+Set `SITE` in `extension/background.js`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `extension` folder.
+
+## Community reports
+Run `supabase/reports.sql` once. New reports stay hidden until `approved` is set to true in the Supabase Table Editor.
+
 ## Run
     npm install
     cp .env.example .env.local   # add keys

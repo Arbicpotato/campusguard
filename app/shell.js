@@ -13,7 +13,7 @@ import Eggs from './ui/eggs.js';
 import { Scanning } from './ui/motion.js';
 
 const SIDES = [['cap', 6, 20, 70, -14], ['rupee', 12, 62, 48, 10], ['spark', 4, 84, 28, 0], ['shield', 88, 24, 66, 10], ['calendar', 83, 66, 58, -10], ['spark', 93, 50, 24, 0]];
-const LINKS = [['/verify', 'Verify'], ['/qualify', 'Qualify'], ['/discover', 'Discover'], ['/track', 'Track'], ['/history', 'History']];
+const LINKS = [['/verify', 'Verify'], ['/qualify', 'Qualify'], ['/discover', 'Discover'], ['/track', 'Track'], ['/history', 'History'], ['/reports', 'Reports']];
 
 export default function Shell({ children }) {
   const path = usePathname();
@@ -50,6 +50,12 @@ export default function Shell({ children }) {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
+  }, []);
+  // Text sent by the browser extension: keep it through sign-in, and take it out of the address
+  useEffect(() => {
+    if (!location.hash.startsWith('#offer=')) return;
+    try { sessionStorage.setItem('offer', decodeURIComponent(location.hash.slice(7))); } catch {}
+    history.replaceState(history.state, '', location.pathname);
   }, []);
   useEffect(() => { if (user === null && !open) router.replace('/login'); }, [user, open, router]);
 

@@ -1,8 +1,9 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
 import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
+import CompanyReports from '../ui/company-reports.js';
 import Translate from '../ui/translate.js';
 import { readFile } from '../../lib/read-file.js';
 
@@ -27,6 +28,13 @@ export default function Verify() {
   const [busy, setBusy] = useState(false);
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 
+  useEffect(() => {
+    try {
+      const offer = sessionStorage.getItem('offer');
+      if (offer) setForm(f => ({ ...f, text: offer }));
+      sessionStorage.removeItem('offer');
+    } catch {}
+  }, []);
   useSaved(saved => { setForm(saved.form); setResult(saved.result); });
 
   async function upload(e) {
@@ -99,6 +107,7 @@ export default function Verify() {
           </div>
           <Translate lines={[result.level, ...result.flags.map(f => f.reason), ...(result.flags.length ? [result.reply] : []), 'This is a warning aid, not proof either way.']} />
           {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul className="stagger">{result.flags.map((f, i) => <li key={f.reason} style={{ '--i': i }}>{f.reason}</li>)}</ul></div>}
+          <CompanyReports company={result.company} />
           <div className="card"><h3>Agent steps</h3><ol className="stagger">{result.steps.map((s, i) => <li key={s} style={{ '--i': i }}>{s}</li>)}</ol></div>
           {result.sources.length > 0 && <div className="card"><h3>Check these sources</h3><ul>{result.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></div>}
           {result.flags.length > 0 && <div className="card"><h3>Suggested reply</h3><p>{result.reply}</p></div>}
