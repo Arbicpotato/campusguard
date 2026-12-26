@@ -109,6 +109,29 @@ section[aria-live]>:nth-child(2){animation-delay:.12s}section[aria-live]>:nth-ch
 button.cue,button.cue:not(:disabled):hover{background:none;box-shadow:none;color:var(--muted)}
 .cue i{display:block;width:12px;height:12px;margin:8px auto 0;border:solid var(--teal);border-width:0 3px 3px 0;transform:rotate(45deg);animation:nudge 1.4s ease-in-out infinite}
 .landed .flyer,.landed .cue{visibility:hidden}
+/* one robot per page around the logo: they wave, then point the way as you scroll */
+.crew{position:absolute;inset:0;pointer-events:none}
+.crew div{--h:clamp(70px,13svh,118px);position:absolute;height:var(--h);width:calc(var(--h) * 1.381);left:calc(50% + var(--x) - var(--h) * .69);top:calc(50% + var(--y) - var(--h) / 2)}
+.crew div:nth-child(1){--x:calc(-1 * min(24vw,390px));--y:-17svh}
+.crew div:nth-child(2){--x:calc(-1 * min(34vw,560px));--y:3svh}
+.crew div:nth-child(3){--x:calc(-1 * min(22vw,360px));--y:21svh}
+.crew div:nth-child(4){--x:min(24vw,390px);--y:-17svh}
+.crew div:nth-child(5){--x:min(34vw,560px);--y:3svh}
+.crew div:nth-child(6){--x:min(22vw,360px);--y:21svh}
+.crew span{display:block;width:100%;height:100%;background:0 0/800% 100% no-repeat;animation:rise .5s var(--ease) both,crew-wave 2.4s step-end infinite;animation-delay:calc(1.4s + var(--i) * .12s),calc(var(--i) * .3s)}
+.still .crew span{animation:crew-wave 2.4s step-end infinite}
+.crew.flying span{background-position-x:85.714%;animation-name:rise,none}
+.still .crew.flying span{animation:none}
+.crew.flying .left span{scale:-1 1}
+@keyframes crew-wave{0%{background-position-x:0}55%{background-position-x:57.143%}65%{background-position-x:71.429%}75%{background-position-x:57.143%}85%{background-position-x:14.286%}}
+@media(max-width:700px){
+  .crew div{--h:60px}
+  .crew div:nth-child(1),.crew div:nth-child(2),.crew div:nth-child(3){--y:-26svh}
+  .crew div:nth-child(4),.crew div:nth-child(5),.crew div:nth-child(6){--y:22svh}
+  .crew div:nth-child(1),.crew div:nth-child(4){--x:-30vw}
+  .crew div:nth-child(2),.crew div:nth-child(5){--x:0px}
+  .crew div:nth-child(3),.crew div:nth-child(6){--x:30vw}
+}
 main:has(.splash){animation:none;padding-top:0}
 body:has(.splash) header .brand{opacity:0}
 html.landed body:has(.splash) header .brand{opacity:1}
