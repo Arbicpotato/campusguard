@@ -1,3 +1,4 @@
+import { requireUser } from '../../../lib/require-user.js';
 import { extract, applyRules, level } from '../../../lib/verify.js';
 import { askLLM } from '../../../lib/llm.js';
 import { search, isLive } from '../../../lib/search.js';
@@ -10,6 +11,8 @@ async function searchCompany(name, extra) {
 }
 
 export async function POST(request) {
+  const denied = await requireUser(request);
+  if (denied) return denied;
   const body = await request.json().catch(() => ({}));
   let text = String(body.text || '').trim().slice(0, 5000);
   if (text.length < 20) return Response.json({ error: 'Paste at least a few lines of the offer.' }, { status: 400 });

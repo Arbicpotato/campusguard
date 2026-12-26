@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { post, record } from '../../lib/supabase.js';
 
 export default function Verify() {
   const [form, setForm] = useState({ text: '', company: '', paid: '', contact: '', interview: '' });
@@ -13,10 +14,9 @@ export default function Verify() {
     setBusy(true); setError(''); setResult(null);
     try {
       const { text, company, ...answers } = form;
-      const res = await fetch('/api/verify', { method: 'POST', body: JSON.stringify({ text, company, answers }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await post('/api/verify', { text, company, answers });
       setResult(data);
+      record('verify', data.company || 'Unnamed company', data.level);
     } catch (err) { setError(err.message || 'Something went wrong. Try again.'); }
     setBusy(false);
   }

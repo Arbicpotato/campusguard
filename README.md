@@ -8,6 +8,8 @@
 - **Discover:** searches official government domains for schemes.
 - **Track:** deadlines saved in your browser.
 
+Sign-in, deadlines and history use Supabase with row level security. Only signed-in users can call the AI and search routes.
+
 ## Run
     npm install
     cp .env.example .env.local   # add keys

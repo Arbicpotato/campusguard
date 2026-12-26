@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { post, record } from '../../lib/supabase.js';
 import { addTask } from '../../lib/tracker.js';
 
 const FIELDS = [['course', 'Course (e.g. BE Computer)'], ['year', 'Year of study'], ['marks', 'Last exam marks or CGPA'], ['income', 'Family income per year'], ['state', 'State of domicile']];
@@ -16,10 +17,9 @@ export default function Qualify() {
     e.preventDefault();
     setBusy(true); setError(''); setResult(null); setSaved(false);
     try {
-      const res = await fetch('/api/qualify', { method: 'POST', body: JSON.stringify({ notice, profile }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await post('/api/qualify', { notice, profile });
       setResult(data);
+      record('qualify', data.title, data.verdict);
     } catch (err) { setError(err.message || 'Something went wrong.'); }
     setBusy(false);
   }
@@ -38,7 +38,7 @@ export default function Qualify() {
           <div className="card mid"><h2>{result.verdict}</h2><p>{result.title}. Confirm with the provider.</p></div>
           <div className="card"><h3>Conditions</h3><ul>{result.conditions.map((c, i) => <li key={i}><strong>{c.status}</strong>: {c.condition}. <em>{c.why}</em></li>)}</ul></div>
           {result.documents.length > 0 && <div className="card"><h3>Documents</h3><ul>{result.documents.map((d, i) => <li key={i}>{d}</li>)}</ul></div>}
-          {result.deadline && <button disabled={saved} onClick={() => { addTask(result.title, result.deadline); setSaved(true); }}>{saved ? 'Added to Track' : `Track deadline (${result.deadline})`}</button>}
+          {result.deadline && <button disabled={saved} onClick={async () => { try { await addTask(result.title, result.deadline); setSaved(true); } catch (err) { setError(err.message); } }}>{saved ? 'Added to Track' : `Track deadline (${result.deadline})`}</button>}
         </section>
       )}
     </>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { post, record } from '../../lib/supabase.js';
 
 export default function Discover() {
   const [form, setForm] = useState({ course: '', state: 'Maharashtra', need: 'scholarship' });
@@ -12,10 +13,9 @@ export default function Discover() {
     e.preventDefault();
     setBusy(true); setError(''); setData(null);
     try {
-      const res = await fetch('/api/discover', { method: 'POST', body: JSON.stringify(form) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
+      const json = await post('/api/discover', form);
       setData(json);
+      record('discover', `${form.need} for ${form.course}, ${form.state}`, `${json.results.length} result(s)`);
     } catch (err) { setError(err.message || 'Something went wrong.'); }
     setBusy(false);
   }

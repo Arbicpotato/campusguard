@@ -1,6 +1,9 @@
+import { requireUser } from '../../../lib/require-user.js';
 import { askLLM } from '../../../lib/llm.js';
 
 export async function POST(request) {
+  const denied = await requireUser(request);
+  if (denied) return denied;
   const body = await request.json().catch(() => ({}));
   const notice = String(body.notice || '').trim().slice(0, 8000).replace(/\b\d{4}\s?\d{4}\s?\d{4}\b/g, '[hidden]');
   const profile = JSON.stringify(body.profile || {}).slice(0, 1000);
