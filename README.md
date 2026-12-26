@@ -1,19 +1,22 @@
-# CampusGuard: Verify
+# CampusGuard
 
-**Problem:** students get fake internship offers that ask for fees or personal details.
+**Problem:** students get fake internship offers, miss eligibility rules and lose track of deadlines.
 
-**Solution:** paste the offer and answer three questions. The agent extracts the company and email, applies red-flag rules, searches the web, and searches for complaints only if something looks wrong. It returns a risk level, reasons, sources and a reply draft.
+**Solution:** one assistant with four modules.
+- **Verify:** extracts company and email, applies red-flag rules, searches the web, and searches for complaints only when something looks wrong.
+- **Qualify:** AI checks a notice condition by condition against your profile.
+- **Discover:** searches official government domains for schemes.
+- **Track:** deadlines saved in your browser.
 
 ## Run
     npm install
-    cp .env.example .env.local   # add your keys
-    npm run dev                  # http://localhost:3000
+    cp .env.example .env.local   # add keys
+    npm run dev
 
-Without keys it still runs using text matching and rules (no web search).
+`TAVILY_LIVE=false` gives sample search results and uses no credits.
 
 ## Deploy (Vercel)
-Import the GitHub repo and add the three variables from `.env.example`.
+Import the repo, add the variables from `.env.example`, set `TAVILY_LIVE=true`.
 
 ## Limits
-- A result is a warning aid, not proof that an offer is real or fake.
-- Website links and file uploads are not supported yet.
+Results are aids, not guarantees. Confirm with the provider. File uploads are not supported yet.
