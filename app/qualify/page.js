@@ -27,9 +27,10 @@ export default function Qualify() {
 
   return (
     <>
-      <h1>Am I eligible?</h1>
+      <h1>Check your eligibility</h1>
+      <p>Paste a scholarship or internship notice and add your details. See which conditions you meet.</p>
       <form onSubmit={check} className="card">
-        <label>Paste the notice<textarea rows="7" required value={notice} onChange={e => setNotice(e.target.value)} /></label>
+        <label>Paste the scholarship or internship notice<textarea rows="7" required value={notice} onChange={e => setNotice(e.target.value)} /></label>
         {FIELDS.map(([key, label]) => <label key={key}>{label}<input value={profile[key] || ''} onChange={e => setProfile({ ...profile, [key]: e.target.value })} /></label>)}
         <button disabled={busy}>{busy ? 'Checking…' : 'Check eligibility'}</button>
       </form>
