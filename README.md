@@ -19,6 +19,8 @@ Students meet fake internship offers, confusing eligibility rules and missed dea
 | **History** | Reopens earlier checks without running them again. |
 | **Reports** | Students report scam offers. Reports appear only after review. |
 
+Verify can also open the offer's link (public addresses only), check domain age (under 180 days adds 2 points), search for registration records and flag UPI IDs (4 points). **Opportunity hunter** on Discover searches official sites, reads pages and drops what you do not qualify for.
+
 Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, and a browser extension.
 
 ## How Verify works
@@ -30,9 +32,9 @@ flowchart TD
   D --> E[AI picks the next check]
   E --> F[Official website, complaints or student reports]
   F --> E
-  E -- Finish or 4 steps --> H[Risk level, reasons, sources]
+  E -- Finish or 6 steps --> H[Risk level, reasons, sources]
 ```
-The AI chooses which checks to run and shows a reason for each. The risk level comes only from fixed rules. The website check always runs, and if Gemini fails the standard searches run instead.
+The AI chooses which checks to run and shows a reason for each. The risk level comes only from fixed rules. Gemini can also point out a payment request, a request for banking secrets or a no-interview selection, in any language, but it counts only if the words it quotes are in the message. The website check always runs, and if Gemini fails the standard searches run instead.
 
 | Warning sign | Points |
 |---|---|
@@ -71,13 +73,13 @@ Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true
 4. Select offer text on any page, right-click and choose **Check with CampusGuard**.
 
 ## WhatsApp bot
-Send an offer's text and get the risk level and reasons. It uses the red-flag rules only, without company search or file reading.
+Send an offer's text and get the risk level and reasons. It uses the red-flag rules with Gemini reading the message, without company search or file reading.
 1. In the Twilio console, open the WhatsApp sandbox and join it from your phone.
 2. Set `TWILIO_AUTH_TOKEN` and `WHATSAPP_WEBHOOK_URL` (`https://your-site/api/whatsapp`) on Vercel, then redeploy.
 3. Set the same address as the sandbox's incoming message webhook, using POST.
 
 ## Privacy
-- WhatsApp messages pass through Twilio. CampusGuard does not store them.
+- WhatsApp messages pass through Twilio and are sent to Google Gemini. CampusGuard does not store them.
 - Uploaded files and pasted text are sent to Google Gemini. Company names and search details are sent to Tavily.
 - History stores your pasted text and profile details in Supabase, with Aadhaar-like numbers hidden.
 - Remove ID and bank details before uploading: numbers inside files are not hidden before Gemini reads them.

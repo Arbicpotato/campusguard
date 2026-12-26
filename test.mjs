@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { extract, applyRules, level, domainFlag } from './lib/verify.js';
 import { investigate } from './lib/agent.js';
+import { safeUrl, openLink, firstLink } from './lib/link.js';
 const run = (t, a = {}) => level(applyRules(t, a, extract(t).email));
 assert.equal(run('Congratulations! Pay Rs 1500 registration fee today. Mail hr.examplelabs@gmail.com'), 'High risk');
 assert.equal(run('Interview on Monday at Example Labs. There is no registration fee. Stipend Rs 8000. hr@examplelabs.in'), 'No major red flags found');
@@ -13,6 +14,14 @@ assert.equal(applyRules('See https://careers.google.com and mail hr@amazon.in').
 const site = [{ url: 'https://www.examplelabs.in/about' }];
 assert.ok(domainFlag('hr@examplelabs-jobs.com', 'Example Labs Pvt Ltd', site));
 assert.equal(domainFlag('hr@examplelabs.in', 'Example Labs', site), null);
+// Safety warnings are ignored, real requests are not
+assert.equal(run('Never share your OTP with anyone. Interview on Monday.'), 'No major red flags found');
+assert.equal(run("Don't delay, share your OTP now"), 'High risk');
+// AI signs count only when the quoted words are in the message, and only once
+const hindi = 'इंटर्नशिप के लिए ₹1500 आज ही भेजें';
+assert.equal(level(applyRules(hindi, {}, '', { money: '₹1500 आज ही भेजें' })), 'High risk');
+assert.equal(applyRules('Interview on Monday.', {}, '', { money: 'pay 999 now' }).length, 0);
+assert.equal(applyRules('Pay a registration fee', {}, '', { money: 'Pay a registration fee' }).length, 1);
 // Agent: runs the picked tools, and falls back when the AI fails
 async function agent(ask, flags = []) {
   const ran = [];
@@ -33,4 +42,14 @@ await investigate({ ask: async () => replies.shift(), facts: () => ({ flags: [] 
 assert.equal(whys[0], 'r1');
 assert.match(whys[1], /always runs/);
 assert.deepEqual(notes, [{ title: 'AI stopped checking', why: 'r2' }]);
+// More payment wording and UPI IDs
+for (const t of ['Pay 999 to confirm your seat', 'Send 1500 to name@okaxis to confirm', 'Buy our training kit for Rs 2000', 'इंटर्नशिप के लिए रजिस्ट्रेशन फीस भेजें'])
+  assert.equal(run(t), 'High risk', t);
+for (const t of ['We will pay 8000 per month.', 'कोई रजिस्ट्रेशन फीस नहीं है', 'Mail hr@upi.example.com'])
+  assert.equal(applyRules(t).length, 0, t);
+// Private and odd addresses are refused
+for (const u of ['http://127.0.0.1/', 'http://[::1]/', 'file:///etc/passwd', 'http://example.com:8080/', 'http://2130706433/'])
+  assert.throws(() => safeUrl(u), u);
+await assert.rejects(openLink('http://localhost/'));
+assert.equal(firstLink('Apply at https://example.com/a.'), 'https://example.com/a');
 console.log('All tests passed');

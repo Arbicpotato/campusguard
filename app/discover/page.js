@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import Hunter from '../ui/hunter.js';
 import { useSaved } from '../../lib/use-saved.js';
 import { Scanning, showResult } from '../ui/motion.js';
 
@@ -43,6 +44,7 @@ export default function Discover() {
           <p>Check eligibility and dates on the official page.</p>
         </section>
       )}
+      <Hunter />
     </>
   );
 }
