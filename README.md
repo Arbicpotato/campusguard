@@ -1,44 +1,86 @@
 # CampusGuard
 
-**Problem:** students get fake internship offers, miss eligibility rules and lose track of deadlines.
+A student assistant that checks internship offers, explains eligibility, finds official schemes and tracks deadlines.
 
-**Solution:** one assistant with four modules.
-- **Verify:** extracts company and email, applies red-flag rules, searches the web, and searches for complaints only when something looks wrong.
-- **Qualify:** AI checks a notice condition by condition against your profile.
-- **Discover:** searches official government domains for schemes.
-- **Track:** deadlines saved to your account.
+Built for AI Agent Hackathon 2026 by Cosmicraft Labs (open innovation track).
 
-Sign-in, deadlines and history use Supabase with row level security. Only signed-in users can call the AI and search routes.
+**Live app:** ADD-YOUR-LINK-HERE
 
-## Interface
-- White theme with an animated logo opener that moves into the header as you scroll.
-- Page transitions on links, buttons, and the browser's Back and Forward buttons.
-- Interactive examples on the home page: tap phrases, warning signs, conditions, sites, deadlines and records. Nothing there is saved.
-- A warning-sign strip, floating sketches, and a robot in the corner that waves, gives tips, reacts to risky results and opens a short FAQ when tapped.
-- Animations are reduced when the device asks for reduced motion.
+## Problem
+Students meet fake internship offers, confusing eligibility rules and missed deadlines.
 
-The UI code is in `app/ui/` and `app/globals.css`.
+## Features
+| Module | What it does |
+|---|---|
+| **Verify** | Paste or upload an offer. Get a risk level, reasons, sources and a reply draft. |
+| **Qualify** | Paste or upload a notice. Each condition is checked against your profile. |
+| **Discover** | Searches `gov.in`, `nic.in` and `aicte-india.org` for schemes and internships. |
+| **Track** | Saves deadlines, shows how many are due this week and links to Google Calendar. |
+| **History** | Reopens earlier checks without running them again. |
+| **Reports** | Students report scam offers. Reports appear only after review. |
 
-## Hidden extras
-- Type `scam` outside a text box.
-- Scroll to the very bottom of the home page.
-- Tap a floating sketch.
+Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, and a browser extension.
 
-## Browser extension
-Set `SITE` in `extension/background.js`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `extension` folder.
+## How Verify works
+```mermaid
+flowchart TD
+  A[Offer text or file] --> B[Hide Aadhaar-like numbers]
+  B --> C[Gemini extracts company and email]
+  C --> D[Red-flag rules]
+  D --> E[Search for the company]
+  E --> F{Any warning sign?}
+  F -- Yes --> G[Search for complaints]
+  F -- No --> H[Risk level, reasons, sources]
+  G --> H
+```
+The risk level and the decision to search for complaints come from fixed rules, not from the AI.
 
-## Community reports
-Run `supabase/reports.sql` once. New reports stay hidden until `approved` is set to true in the Supabase Table Editor.
+| Warning sign | Points |
+|---|---|
+| Asks for money | 4 |
+| Mentions OTP, CVV, UPI PIN or bank password | 4 |
+| Free email address | 2 |
+| Selected without interview or test | 2 |
+| Shortened link | 2 |
+| Address imitating a well-known company | 2 |
+| Email domain differs from the company website found | 2 |
+| Pressure to act quickly | 1 |
+| First contact on WhatsApp or Telegram | 1 |
+| Google Form application | 1 |
 
-## Run
+4 or more points is **High risk**, 2–3 is **Be careful**, below 2 is **No major red flags found**.
+
+## Built with
+Next.js, React, Gemini API, Tavily search, Supabase (sign-in and database) and Vercel.
+
+## Run locally
     npm install
-    cp .env.example .env.local   # add keys
+    cp .env.example .env.local   # add your keys
     npm run dev
 
-`TAVILY_LIVE=false` gives sample search results and uses no credits.
+Open `http://localhost:3000`. `TAVILY_LIVE=false` gives sample search results and uses no credits. Run tests with `node test.mjs`.
+
+To use your own Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_KEY`, and create the `tasks` and `activity` tables with row level security (their SQL is not in this repo). Then run `supabase/reports.sql`.
 
 ## Deploy (Vercel)
-Import the repo, add the variables from `.env.example`, set `TAVILY_LIVE=true`.
+Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true`.
+
+## Browser extension
+1. Set `SITE` in `extension/background.js` to your live address.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Choose **Load unpacked** and pick the `extension` folder.
+4. Select offer text on any page, right-click and choose **Check with CampusGuard**.
+
+## Privacy
+- Uploaded files and pasted text are sent to Google Gemini. Company names and search details are sent to Tavily.
+- History stores your pasted text and profile details in Supabase, with Aadhaar-like numbers hidden.
+- Remove ID and bank details before uploading: numbers inside files are not hidden before Gemini reads them.
 
 ## Limits
-Results are aids, not guarantees. Confirm with the provider. Uploads accept PNG, JPG, WEBP and PDF under 3 MB. Hindi and Marathi text is machine translated.
+- Results are warnings, not proof. Confirm with the provider.
+- Uploads: PNG, JPG, WEBP or PDF under 3 MB.
+- Translations are machine made.
+- Company search can match a different firm with a similar name.
+
+## Future scope
+WhatsApp bot, email deadline reminders and more languages.
