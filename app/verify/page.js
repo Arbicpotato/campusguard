@@ -27,6 +27,9 @@ export default function Verify() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [question, setQuestion] = useState(null);
+  const [reply, setReply] = useState('');
+  const asked = useRef([]);
   const set = key => e => setForm({ ...form, [key]: e.target.value });
 
   useEffect(() => {
@@ -58,14 +61,30 @@ export default function Verify() {
       nudged.current = true;
       return point(missed, NUDGES[missed.name]);
     }
-    setBusy(true); setError(''); setResult(null);
+    asked.current = [];
+    await send(form);
+  }
+
+  async function send(current) {
+    setBusy(true); setError(''); setResult(null); setQuestion(null); setReply('');
     try {
-      const { text, company, ...answers } = form;
-      const data = await post('/api/verify', { text, company, answers });
-      setResult(data);
-      record('verify', data.company || 'Unnamed company', data.level, { form, result: data });
+      const { text, company, ...answers } = current;
+      const data = await post('/api/verify', { text, company, answers, asked: asked.current });
+      if (data.question) setQuestion(data.question);
+      else {
+        setResult(data);
+        record('verify', data.company || 'Unnamed company', data.level, { form: current, result: data });
+      }
     } catch (err) { setError(err.message || 'Something went wrong. Try again.'); }
     setBusy(false);
+  }
+
+  // The student's answer goes back into the form and the check runs again. Empty means skip
+  function answer(value) {
+    asked.current.push(question.key);
+    const next = value ? { ...form, [question.key]: value } : form;
+    setForm(next);
+    send(next);
   }
 
   const tone = result && (result.level === 'High risk' ? 'high' : result.level === 'Be careful' ? 'mid' : 'low');
@@ -73,7 +92,7 @@ export default function Verify() {
     <>
       <h1>Check an internship offer</h1>
       <form onSubmit={check} className="card">
-        <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(SAMPLE); setResult(null); setError(''); }}>Try a sample scam offer</button>
+        <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(SAMPLE); setResult(null); setQuestion(null); setError(''); }}>Try a sample scam offer</button>
         <label>Upload a screenshot or PDF (optional)
           <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={upload} disabled={busy} />
         </label>
@@ -97,6 +116,17 @@ export default function Verify() {
       </form>
       {busy && <Scanning label="Working on the offer" />}
       {error && <p role="alert">{error}</p>}
+      {question && !busy && (
+        <div className="card" role="status">
+          <h3>The agent has a question</h3>
+          <p>{question.text}</p>
+          {question.options
+            ? question.options.map(([value, label]) => <button type="button" key={value} onClick={() => answer(value)}>{label}</button>)
+            : <><label>Company name<input value={reply} onChange={e => setReply(e.target.value)} /></label>
+                <button type="button" disabled={!reply.trim()} onClick={() => answer(reply.trim())}>Continue</button></>}
+          {' '}<button type="button" className="ghost" onClick={() => answer('')}>Skip</button>
+        </div>
+      )}
       {result && (
         <section aria-live="polite" ref={showResult}>
           <div className={`card verdict ${tone}`}>

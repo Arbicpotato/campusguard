@@ -1,6 +1,6 @@
 import { requireUser } from '../../../lib/require-user.js';
 import { openLink, firstLink, domainAge } from '../../../lib/link.js';
-import { extract, applyRules, level, domainFlag, SIGNS_PROMPT, root, isFreeMail } from '../../../lib/verify.js';
+import { extract, applyRules, level, domainFlag, SIGNS_PROMPT, root, isFreeMail, nextQuestion } from '../../../lib/verify.js';
 import { askLLM } from '../../../lib/llm.js';
 import { search, isLive } from '../../../lib/search.js';
 import { listReports } from '../../../lib/reports.js';
@@ -50,6 +50,11 @@ export async function POST(request) {
         note({ title: 'Read the offer', found: `Company: ${info.company || 'not found'}. Email: ${info.email || 'not found'}.` });
         note({ title: 'Red-flag rules', found: flags.length ? count(flags.length, 'warning sign') : 'No warning signs in the text or your answers',
           items: flags.map(f => `${f.reason} (+${f.points})`), points: flags.reduce((sum, f) => sum + f.points, 0) });
+
+        // Stop and ask when an answer could change the result. Each question is asked once
+        const asked = Array.isArray(body.asked) ? body.asked : [];
+        const question = nextQuestion(info.company, flags, body.answers);
+        if (question && !asked.includes(question.key)) { send({ question }); return controller.close(); }
 
         const sources = [];
         const link = firstLink(text);

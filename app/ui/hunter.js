@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { post } from '../../lib/supabase.js';
 import { addTask } from '../../lib/tracker.js';
 
@@ -13,9 +13,17 @@ export default function Hunter() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState([]);
 
+  const [steps, setSteps] = useState([]);
+  useEffect(() => {
+    if (!busy) return;
+    const add = ({ detail }) => { if (!detail.done) setSteps(s => [...s, detail.text]); };
+    addEventListener('cg:step', add);
+    return () => removeEventListener('cg:step', add);
+  }, [busy]);
+
   async function hunt(e) {
     e.preventDefault();
-    setBusy(true); setError(''); setData(null); setSaved([]);
+    setBusy(true); setError(''); setData(null); setSaved([]); setSteps(['Starting the hunt']);
     try { setData(await post('/api/hunt', { goal, profile })); }
     catch (err) { setError(err.message || 'Something went wrong.'); }
     setBusy(false);
@@ -31,6 +39,7 @@ export default function Hunter() {
         <button disabled={busy}>{busy ? 'Hunting…' : 'Hunt for me'}</button>
       </form>
       {error && <p role="alert">{error}</p>}
+      {busy && <div className="card" aria-live="polite"><h3>Agent at work</h3><ol>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol></div>}
       {data && (
         <section aria-live="polite">
           <div className="card"><h3>What the agent did</h3><ol>{data.log.map((l, i) => <li key={i}>{l}</li>)}</ol></div>

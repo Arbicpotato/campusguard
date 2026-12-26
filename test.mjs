@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { extract, applyRules, level, domainFlag } from './lib/verify.js';
+import { extract, applyRules, level, domainFlag, nextQuestion } from './lib/verify.js';
 import { investigate } from './lib/agent.js';
 import { safeUrl, openLink, firstLink } from './lib/link.js';
 const run = (t, a = {}) => level(applyRules(t, a, extract(t).email));
@@ -52,4 +52,8 @@ for (const u of ['http://127.0.0.1/', 'http://[::1]/', 'file:///etc/passwd', 'ht
   assert.throws(() => safeUrl(u), u);
 await assert.rejects(openLink('http://localhost/'));
 assert.equal(firstLink('Apply at https://example.com/a.'), 'https://example.com/a');
+assert.equal(nextQuestion('', []).key, 'company');
+assert.equal(nextQuestion('Acme', [{ points: 2, reason: 'x' }]).key, 'paid');
+assert.equal(nextQuestion('Acme', [{ points: 2, reason: 'x' }], { paid: 'no' }).key, 'interview');
+assert.equal(nextQuestion('Acme', [{ points: 4, reason: 'x' }]), null);
 console.log('All tests passed');

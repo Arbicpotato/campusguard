@@ -92,3 +92,11 @@ Send an offer's text and get the risk level and reasons. It uses the red-flag ru
 
 ## Future scope
 Email deadline reminders and more languages.
+
+## Accuracy
+30 made-up offers (15 scam, 15 genuine) in `evals/cases.mjs`. Rules only, without Gemini or web search: **23 of 30 correct**, 9 of 15 scams caught, 1 false alarm. The cases were written by the same assistant that helped write the rules, so treat this as a regression check, not real-world accuracy.
+
+    node eval.mjs
+    node --env-file=.env.local eval.mjs --gemini
+
+Verify also asks one question when the company name is missing or the result is borderline, and Opportunity hunter shows each step as it happens.
