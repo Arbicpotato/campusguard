@@ -1,5 +1,5 @@
 // Put your live site address here, without a slash at the end
-const SITE = 'https://YOUR-SITE.vercel.app';
+const SITE = 'https://campusguard-arbicpotato.vercel.app';
 
 chrome.runtime.onInstalled.addListener(() =>
   chrome.contextMenus.create({ id: 'check', title: 'Check with CampusGuard', contexts: ['selection'] }));

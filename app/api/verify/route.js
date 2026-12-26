@@ -34,6 +34,7 @@ export async function POST(request) {
           else log('Basic text matching used (no AI key set)');
         } catch (e) { console.error(e); log('AI unavailable, basic text matching used'); }
         if (body.company) info.company = String(body.company).slice(0, 100);
+        info.company = String(info.company).trim().replace(/^(.{4,}?)\s*\1$/i, '$1'); // a name repeated twice becomes one
 
         const flags = applyRules(text, body.answers, info.email);
         log('Applied red-flag rules');
