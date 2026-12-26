@@ -1,10 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { go } from '../ui/fx.js';
 import { supabase } from '../../lib/supabase.js';
 
 export default function Login() {
-  const router = useRouter();
   const [isNew, setNew] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,7 +17,7 @@ export default function Login() {
     const { data, error } = isNew ? await supabase.auth.signUp(creds) : await supabase.auth.signInWithPassword(creds);
     setBusy(false);
     if (error) setMessage(error.message);
-    else if (data.session) router.push('/verify');
+    else if (data.session) go('/verify');
     else setMessage('Check your email to confirm your account, then sign in.');
   }
 

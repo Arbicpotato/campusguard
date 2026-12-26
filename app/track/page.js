@@ -8,11 +8,22 @@ function left(due) {
   return days < 0 ? 'Overdue' : days === 0 ? 'Due today' : `${days} day(s) left`;
 }
 
+// 0 when 30 or more days away, 1 when due or overdue
+const urgency = due => Math.min(1, Math.max(0.04, 1 - (new Date(due + 'T00:00') - Date.now()) / (30 * 86400000)));
+
 export default function Track() {
   const [tasks, setTasks] = useState([]);
   const [name, setName] = useState('');
   const [due, setDue] = useState('');
   const [error, setError] = useState('');
+  const [leaving, setLeaving] = useState(null);
+  // Let the card slide away before it is deleted
+  async function remove(id) {
+    setLeaving(id);
+    await new Promise(done => setTimeout(done, 350));
+    await run(() => removeTask(id));
+    setLeaving(null);
+  }
   // Run a database change, then reload the list
   async function run(change) {
     try { await change?.(); setTasks(await load()); setError(''); return true; }
@@ -31,12 +42,13 @@ export default function Track() {
       {error && <p role="alert">{error}</p>}
       {tasks.length === 0 && <p>No deadlines yet.</p>}
       {[...tasks].sort((a, b) => a.due.localeCompare(b.due)).map(t => (
-        <div className="card row" key={t.id}>
-          <div><strong>{t.name}</strong><div>{t.due} · {t.done ? 'Done' : left(t.due)}</div></div>
+        <div className={`card row task enter${t.done ? ' finished' : ''}${leaving === t.id ? ' leaving' : ''}`} key={t.id}>
+          <div><strong>{t.name}</strong><div>{t.due}, {t.done ? 'Done' : left(t.due)}</div></div>
           <div className="row">
             <button onClick={() => run(() => setDone(t.id, !t.done))}>{t.done ? 'Undo' : 'Done'}</button>
-            <button onClick={() => run(() => removeTask(t.id))}>Delete</button>
+            <button className="ghost" onClick={() => remove(t.id)}>Delete</button>
           </div>
+          <span className="urgency" style={{ '--fill': t.done ? 1 : urgency(t.due) }} />
         </div>
       ))}
       <p>Saved to your account.</p>

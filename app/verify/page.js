@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { Scanning, showResult } from '../ui/motion.js';
 
 export default function Verify() {
   const [form, setForm] = useState({ text: '', company: '', paid: '', contact: '', interview: '' });
@@ -42,12 +43,17 @@ export default function Verify() {
         </label>
         <button disabled={busy}>{busy ? 'Checking…' : 'Check now'}</button>
       </form>
+      {busy && <Scanning label="Checking the offer" />}
       {error && <p role="alert">{error}</p>}
       {result && (
-        <section aria-live="polite">
-          <div className={`card ${tone}`}><h2>{result.level}</h2><p>This is a warning aid, not proof either way.</p></div>
-          {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul>{result.flags.map(f => <li key={f.reason}>{f.reason}</li>)}</ul></div>}
-          <div className="card"><h3>Agent steps</h3><ol>{result.steps.map(s => <li key={s}>{s}</li>)}</ol></div>
+        <section aria-live="polite" ref={showResult}>
+          <div className={`card verdict ${tone}`}>
+            <h2>{result.level}</h2>
+            <div className="meter" aria-hidden="true"><i /><i /><i /></div>
+            <p>This is a warning aid, not proof either way.</p>
+          </div>
+          {result.flags.length > 0 && <div className="card"><h3>Why</h3><ul className="stagger">{result.flags.map((f, i) => <li key={f.reason} style={{ '--i': i }}>{f.reason}</li>)}</ul></div>}
+          <div className="card"><h3>Agent steps</h3><ol className="stagger">{result.steps.map((s, i) => <li key={s} style={{ '--i': i }}>{s}</li>)}</ol></div>
           {result.sources.length > 0 && <div className="card"><h3>Check these sources</h3><ul>{result.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></div>}
           {result.flags.length > 0 && <div className="card"><h3>Suggested reply</h3><p>{result.reply}</p></div>}
         </section>

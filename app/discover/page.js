@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { Scanning, showResult } from '../ui/motion.js';
 
 export default function Discover() {
   const [form, setForm] = useState({ course: '', state: 'Maharashtra', need: 'scholarship' });
@@ -29,9 +30,10 @@ export default function Discover() {
         <label>Looking for<select value={form.need} onChange={set('need')}><option value="scholarship">Scholarship</option><option value="government internship">Government internship</option><option value="skill training scheme">Skill training</option></select></label>
         <button disabled={busy}>{busy ? 'Searching…' : 'Search official sites'}</button>
       </form>
+      {busy && <Scanning label="Searching official sites" />}
       {error && <p role="alert">{error}</p>}
       {data && (
-        <section aria-live="polite">
+        <section aria-live="polite" ref={showResult}>
           {data.test && <p>Test mode: sample result, no credit used.</p>}
           {data.results.length === 0 && <p>Nothing found on official sites. Try a broader course name.</p>}
           {data.results.map((r, i) => <div className="card" key={i}><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a><p>{r.snippet}</p></div>)}

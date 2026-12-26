@@ -6,9 +6,23 @@
 - **Verify:** extracts company and email, applies red-flag rules, searches the web, and searches for complaints only when something looks wrong.
 - **Qualify:** AI checks a notice condition by condition against your profile.
 - **Discover:** searches official government domains for schemes.
-- **Track:** deadlines saved in your browser.
+- **Track:** deadlines saved to your account.
 
 Sign-in, deadlines and history use Supabase with row level security. Only signed-in users can call the AI and search routes.
+
+## Interface
+- White theme with an animated logo opener that moves into the header as you scroll.
+- Page transitions on links, buttons, and the browser's Back and Forward buttons.
+- Interactive examples on the home page: tap phrases, warning signs, conditions, sites, deadlines and records. Nothing there is saved.
+- A warning-sign strip, floating sketches, and a shield in the corner that shows scroll progress, gives tips and takes you to the top.
+- Animations are reduced when the device asks for reduced motion.
+
+The UI code is in `app/ui/` and `app/globals.css`.
+
+## Hidden extras
+- Type `scam` outside a text box.
+- Scroll to the very bottom of the home page.
+- Tap a floating sketch.
 
 ## Run
     npm install

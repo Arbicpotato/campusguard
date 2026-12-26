@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { post, record } from '../../lib/supabase.js';
+import { Scanning, showResult } from '../ui/motion.js';
 import { addTask } from '../../lib/tracker.js';
 
 const FIELDS = [['course', 'Course (e.g. BE Computer)'], ['year', 'Year of study'], ['marks', 'Last exam marks or CGPA'], ['income', 'Family income per year'], ['state', 'State of domicile']];
@@ -32,11 +33,12 @@ export default function Qualify() {
         {FIELDS.map(([key, label]) => <label key={key}>{label}<input value={profile[key] || ''} onChange={e => setProfile({ ...profile, [key]: e.target.value })} /></label>)}
         <button disabled={busy}>{busy ? 'Checking…' : 'Check eligibility'}</button>
       </form>
+      {busy && <Scanning label="Reading the notice" />}
       {error && <p role="alert">{error}</p>}
       {result && (
-        <section aria-live="polite">
-          <div className="card mid"><h2>{result.verdict}</h2><p>{result.title}. Confirm with the provider.</p></div>
-          <div className="card"><h3>Conditions</h3><ul>{result.conditions.map((c, i) => <li key={i}><strong>{c.status}</strong>: {c.condition}. <em>{c.why}</em></li>)}</ul></div>
+        <section aria-live="polite" ref={showResult}>
+          <div className={`card verdict ${result.verdict === 'You appear eligible' ? 'low' : result.verdict === 'Not eligible as written' ? 'high' : 'mid'}`}><h2>{result.verdict}</h2><p>{result.title}. Confirm with the provider.</p></div>
+          <div className="card"><h3>Conditions</h3><ul className="rows stagger">{result.conditions.map((c, i) => <li key={i} style={{ '--i': i }}><b className={`chip ${c.status === 'met' ? 'good' : c.status === 'not met' ? 'bad' : 'warn'}`}>{c.status}</b><span>{c.condition}. <em>{c.why}</em></span></li>)}</ul></div>
           {result.documents.length > 0 && <div className="card"><h3>Documents</h3><ul>{result.documents.map((d, i) => <li key={i}>{d}</li>)}</ul></div>}
           {result.deadline && <button disabled={saved} onClick={async () => { try { await addTask(result.title, result.deadline); setSaved(true); } catch (err) { setError(err.message); } }}>{saved ? 'Added to Track' : `Track deadline (${result.deadline})`}</button>}
         </section>
