@@ -6,6 +6,10 @@ Built for AI Agent Hackathon 2026 by Cosmicraft Labs (open innovation track).
 
 **Live app:** https://campusguard-arbicpotato.vercel.app
 
+![CampusGuard demo](docs/demo.gif)
+
+*Recorded with demo data: sign-in, AI and search are simulated.*
+
 ## Problem
 Students meet fake internship offers, confusing eligibility rules and missed deadlines.
 
@@ -21,7 +25,7 @@ Students meet fake internship offers, confusing eligibility rules and missed dea
 
 Verify can also open the offer's link (public addresses only), check domain age (under 180 days adds 2 points), search for registration records and flag UPI IDs (4 points). **Opportunity hunter** on Discover searches official sites, reads pages and drops what you do not qualify for.
 
-Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, and a browser extension.
+Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, a WhatsApp bot and a browser extension.
 
 ## How Verify works
 ```mermaid
@@ -73,13 +77,16 @@ Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true
 4. Select offer text on any page, right-click and choose **Check with CampusGuard**.
 
 ## WhatsApp bot
-Send an offer's text and get the risk level and reasons. It uses the red-flag rules with Gemini reading the message, without company search or file reading.
-1. In the Twilio console, open the WhatsApp sandbox and join it from your phone.
-2. Set `TWILIO_AUTH_TOKEN` and `WHATSAPP_WEBHOOK_URL` (`https://your-site/api/whatsapp`) on Vercel, then redeploy.
-3. Set the same address as the sandbox's incoming message webhook, using POST.
+Send an offer's text and get the risk level and reasons. It uses the red-flag rules with Gemini reading the message, without company search or file reading. It runs on Meta's WhatsApp Cloud API. With Meta's test number, only phones you add as recipients can use it.
+
+1. At [developers.facebook.com](https://developers.facebook.com), create an app with WhatsApp.
+2. Under **API Setup**, copy the **Phone number ID** and an access token, and add your phone under **To**. The temporary token expires, so generate a new one before a demo.
+3. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET` (from the app's basic settings) and `WHATSAPP_VERIFY_TOKEN` (any phrase) on Vercel, then redeploy.
+4. Under **Configuration > Webhook**, enter `https://your-site/api/whatsapp` and the verify token, then subscribe to **messages**.
+5. Send an offer to the test number.
 
 ## Privacy
-- WhatsApp messages pass through Twilio and are sent to Google Gemini. CampusGuard does not store them.
+- WhatsApp messages pass through Meta and are sent to Google Gemini. CampusGuard does not store them.
 - Uploaded files and pasted text are sent to Google Gemini. Company names and search details are sent to Tavily.
 - History stores your pasted text and profile details in Supabase, with Aadhaar-like numbers hidden.
 - Remove ID and bank details before uploading: numbers inside files are not hidden before Gemini reads them.
