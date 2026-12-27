@@ -1,165 +1,113 @@
-# NSE Intraday Paper Trader
+# CampusGuard
 
-A self-running system that tests intraday trading rules on NSE stocks without risking money.
+A student assistant that checks internship offers, explains eligibility, finds official schemes and tracks deadlines.
 
-**Flow:** Yahoo prices → rule-based signals → paper trade → optional Upstox sandbox order
+Built for AI Agent Hackathon 2026 by Cosmicraft Labs (open innovation track).
 
-## Why this exists
-Retail intraday traders lose money mostly to costs, slippage and broken discipline, not to a lack of ideas.
-This project tests a simple opening-range-breakout strategy the honest way: every trade pays real charges and
-slippage, size is capped by risk, daily limits are enforced, and a readiness report says whether a rule has
-earned any trust. Nothing here trades real money.
+**Live app:** https://campusguard-arbicpotato.vercel.app
+
+![CampusGuard demo](docs/demo.gif)
+
+*Recorded with demo data: sign-in, AI and search are simulated.*
+
+## Problem
+Students meet fake internship offers, confusing eligibility rules and missed deadlines.
 
 ## Features
-- Cost-aware rules: charges and slippage are included, and a cost gate skips trades where costs eat too much of the risk
-- Position sizing from account balance and daily loss limits
-- Evening stock picker and trade settlement
-- Local dashboard (with a live cost/risk chart panel) and desktop widget
-- Account ledger: deposits, withdrawals, trade-by-trade daily statements
-- Readiness report before any rule is trusted
-- ML models that only report and never place or filter trades
-- Upstox sandbox order mirroring
-- Telegram alerts (optional)
-
-## Status
-Paper and sandbox only. No real money, and no proven edge yet.
-
-## Architecture
-```
-data.py        Yahoo (yfinance) 5-min and 1-min bars, saved under data/
-picker.py      evening scoring of the stock list on daily bars -> tomorrow's picks
-engine.py      one code path for live, evening settle and backtest:
-               opening-range breakout + VWAP + RSI + relative volume + Nifty filter,
-               stop / target / time exit, cost gate, 1-min resolution of same-bar stop and target
-costs.py       Zerodha-style intraday charges
-db.py          SQLite log: trades, picks, ledger, shadow trades, orders
-main.py        command line: fetch, evening, live, report, backtest, train, dash, widget, fund, ...
-report.py      readiness report: win rate vs break-even, expectancy, 2x slippage stress, drawdown
-ml.py          shadow models (report only)
-broker.py      optional Upstox sandbox order mirroring
-dashboard.py   local web dashboard and desktop widget
-notify.py      Telegram alerts
-```
-
-## Setup (Windows, PowerShell)
-
-### 1. Get the code and install
-```powershell
-git clone https://github.com/Arbicpotato/nse_paper.git
-cd nse_paper
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-Python 3.10 or newer is recommended. If PowerShell blocks the activate script, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-
-### 2. Configure
-```powershell
-copy .env.example .env
-```
-Open `.env` and fill in only what you need. Everything is optional for a first run:
-
-| Setting | Needed for |
+| Module | What it does |
 |---|---|
-| Telegram token and chat id (names in `.env.example`) | Telegram alerts |
-| `UPSTOX_SANDBOX_ACCESS_TOKEN` | Upstox sandbox orders (only if `"broker": "sandbox"`) |
+| **Agent** | Paste any offer or notice. The agent picks the check to run, then offers to save the deadline. |
+| **Verify** | Paste or upload an offer. Get a risk level, reasons, sources and a reply draft. |
+| **Qualify** | Paste or upload a notice. Each condition is checked against your profile. |
+| **Discover** | Searches `gov.in`, `nic.in` and `aicte-india.org` for schemes and internships. |
+| **Track** | Saves deadlines, shows how many are due this week and links to Google Calendar. |
+| **History** | Reopens earlier checks without running them again. |
+| **Reports** | Students report scam offers. Reports appear only after review. |
 
-`.env` is git-ignored. Never commit keys.
+Verify can also open the offer's link (public addresses only), check domain age (under 180 days adds 2 points), search for registration records and flag UPI IDs (4 points). It also checks that the sender's email domain has a mail server (2 points if not). After a high-risk result it drafts a report, which is sent only if you approve it. **Opportunity hunter** on Discover searches official sites, reads pages and drops what you do not qualify for.
 
-Review `config.json`. The main settings are starting capital, `risk_pct`, `max_trades_per_day`,
-`max_cost_to_risk`, `holidays`, the stock `universe`, and `"broker"` (`"paper"` sends nothing, `"sandbox"`
-mirrors orders to the Upstox sandbox).
+Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, a WhatsApp bot and a browser extension.
 
-### 3. Check that everything works offline
-```powershell
-python selftest.py
+## How Verify works
+```mermaid
+flowchart TD
+  A[Offer text or file] --> B[Hide Aadhaar-like numbers]
+  B --> C[Gemini extracts company and email]
+  C --> D[Red-flag rules]
+  D --> E[AI picks the next check]
+  E --> F[Official website, complaints or student reports]
+  F --> E
+  E -- Finish or 7 steps --> H[Risk level, reasons, sources]
 ```
-This runs offline checks for costs, triggers, exits, live look-ahead and daily limits.
+The AI chooses which checks to run and shows a reason for each. The risk level comes only from fixed rules. Gemini can also point out a payment request, a request for banking secrets or a no-interview selection, in any language, but it counts only if the words it quotes are in the message. The website check always runs, and if Gemini fails the standard searches run instead.
 
-### 4. First run
-```powershell
-python main.py fetch        # download and save 5-min (60 days) and 1-min (7 days) bars
-python main.py backtest     # raw trigger test on the saved bars
-python main.py report       # readiness report from closed trades
-python main.py evening      # settle today, pick tomorrow's stocks
-python main.py dash         # dashboard at http://127.0.0.1:8765
-```
-`live` needs picks from an earlier `evening` run, so run `evening` the day before.
-
-### 5. Daily use
-```powershell
-python main.py evening      # about 19:00 on trading days: save bars, settle, statement, pick tomorrow
-python main.py live         # start before 09:25 on trading days (runs until 15:20)
-```
-`live` records trades only if it started by 09:25; a later start would be hindsight, so the evening run writes no trades for that day.
-
-To run these automatically with Windows Task Scheduler (weekdays):
-```powershell
-schtasks /Create /SC WEEKLY /D MON,TUE,WED,THU,FRI /TN "NSE-Live"    /TR "C:\nse_paper\run_live.bat"    /ST 08:45
-schtasks /Create /SC WEEKLY /D MON,TUE,WED,THU,FRI /TN "NSE-Evening" /TR "C:\nse_paper\run_evening.bat" /ST 19:00
-```
-Adjust the path to where you cloned the repo.
-
-## Commands
-| Command | What it does |
+| Warning sign | Points |
 |---|---|
-| `python main.py fetch` | Download and save bars for the universe and Nifty |
-| `python main.py evening` | Save bars, settle the day, write the statement, pick tomorrow's list |
-| `python main.py live` | Watch today's picks and paper-trade them during market hours |
-| `python main.py report` | Readiness report |
-| `python main.py backtest` | Raw trigger test on all saved bars (no picker, no daily limits) |
-| `python main.py train` | Weekly: rebuild shadow trades and retrain the report-only ML models |
-| `python main.py dash` | Local dashboard (auto-refreshes every 30 s) |
-| `python main.py widget` | Small desktop widget (optional: `pip install pywebview`) |
-| `python main.py fund 5000 [note]` | Add money; a negative number withdraws |
-| `python main.py balance` | Balance, deposits, P&L |
-| `python main.py statement [YYYY-MM-DD]` | Trade-by-trade statement for a day |
-| `python main.py maxtrades [N]` | Show or change the max trades per day |
+| Asks for money | 4 |
+| Daily pay for liking or watching (task scam) | 4 |
+| Gives a UPI ID for payment | 4 |
+| Mentions OTP, CVV, UPI PIN or bank password | 4 |
+| Free email address | 2 |
+| Selected without interview or test | 2 |
+| Shortened link | 2 |
+| Address imitating a well-known company | 2 |
+| Email domain differs from the company website found | 2 |
+| Pressure to act quickly | 1 |
+| First contact on WhatsApp or Telegram | 1 |
+| Email domain has no mail server | 2 |
+| Google Form application | 1 |
 
-## Evaluation and guardrails
-- Offline self-tests (`selftest.py`, `selftest_ml.py`) for costs, triggers, exits, look-ahead and limits
-- Readiness report: win rate against break-even (including slippage), expectancy, 2x slippage stress, profit factor, drawdown
-- Cost gate and daily loss limit; max trades per day; no real orders in any mode
-- No hindsight trades: if the live engine did not run from the open, the evening run records nothing
-- Heartbeat file and failure alerts so a stalled live run is visible
-- ML models are tested on held-out time and held-out stocks, and stay report-only unless a gate (several passing trains, enough test trades) is met
+4 or more points is **High risk**, 2–3 is **Be careful**, below 2 is **No major red flags found**.
 
-## Results so far (honest)
-- The v1 trigger showed no edge on about 58 days of backtest data.
-- The shadow ML trade scorer scored AUC 0.469 (no skill) and the picker model was no better than the naive list, so the ML gate is OFF and live trading uses the rules only.
-- Costs are a large share of risk on small positions; the cost gate and the live cost/risk dashboard panel exist to make that visible.
+## Built with
+Next.js, React, Gemini API, Tavily search, Supabase (sign-in and database) and Vercel.
 
-## Limitations
-- Yahoo data is delayed and limited (about 60 days of 5-min bars and 7 days of 1-min bars)
-- Paper fills assume next-bar open plus slippage, which is not a real fill
-- One trade per stock per day; the stock universe is a hand-made list
+## Run locally
+    npm install
+    cp .env.example .env.local   # add your keys
+    npm run dev
 
-## Data
-All data is public market data (NSE stock prices from Yahoo Finance via `yfinance`) or generated by the system itself
-(paper trades, a paper account ledger, model outputs). No real people's personal data is used or stored. The trade
-database, saved bars and `.env` stay on the local machine and are not in this repository.
+Open `http://localhost:3000`. `TAVILY_LIVE=false` gives sample search results and uses no credits. Run tests with `node test.mjs`.
 
-## Built with (third-party)
-Libraries, APIs and assets used (exact versions in `requirements.txt`):
+To use your own Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_KEY`, and create the `tasks` and `activity` tables with row level security (their SQL is not in this repo). Then run `supabase/reports.sql`.
 
-| Item | Used for |
-|---|---|
-| pandas, numpy | bars, indicators (VWAP, ATR, RSI, relative volume), trade simulation |
-| yfinance (Yahoo Finance, unofficial public API) | 5-min, 1-min and daily price bars |
-| scikit-learn, joblib | report-only shadow models (gradient boosting, logistic, random forest, stack) |
-| sqlite3 (Python standard library) | trade, picks, ledger and order log |
-| Upstox sandbox API (Python SDK) | optional order mirroring, sandbox only, no real money |
-| Telegram Bot API | optional alerts |
-| pywebview (optional) | frameless desktop widget |
+## Deploy (Vercel)
+Import the repo, add the variables from `.env.example` and set `TAVILY_LIVE=true`.
 
-No pre-trained models are used; the ML models are trained locally on the system's own saved data. The dashboard is plain
-HTML, CSS and JavaScript drawn on a canvas, with no charting library.
+## Browser extension
+1. Set `SITE` in `extension/background.js` to your live address.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Choose **Load unpacked** and pick the `extension` folder.
+4. Select offer text on any page, right-click and choose **Check with CampusGuard**.
 
-## AI assistance
-AI coding assistance (Claude) was used while building and documenting this project. The author reviewed, ran and
-tested the code, and can explain the design: the opening-range trigger and filters in `engine.py`, the cost gate, the
-sizing and daily limits in `main.py`, and why the ML models stay report-only.
+## WhatsApp bot
+Send an offer's text and get the risk level and reasons. It uses the red-flag rules with Gemini reading the message, without company search or file reading. It runs on Meta's WhatsApp Cloud API. With Meta's test number, only phones you add as recipients can use it.
 
-## Disclaimer
-Educational project. Not investment advice. Paper trading only.
+1. At [developers.facebook.com](https://developers.facebook.com), create an app with WhatsApp.
+2. Under **API Setup**, copy the **Phone number ID** and an access token, and add your phone under **To**. The temporary token expires, so generate a new one before a demo.
+3. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET` (from the app's basic settings) and `WHATSAPP_VERIFY_TOKEN` (any phrase) on Vercel, then redeploy.
+4. Under **Configuration > Webhook**, enter `https://your-site/api/whatsapp` and the verify token, then subscribe to **messages**.
+5. Send an offer to the test number.
+
+## Privacy
+- WhatsApp messages pass through Meta and are sent to Google Gemini. CampusGuard does not store them.
+- Uploaded files and pasted text are sent to Google Gemini. Company names and search details are sent to Tavily.
+- History stores your pasted text and profile details in Supabase, with Aadhaar-like numbers hidden.
+- Remove ID and bank details before uploading: numbers inside files are not hidden before Gemini reads them.
+
+## Limits
+- Results are warnings, not proof. Confirm with the provider.
+- Uploads: PNG, JPG, WEBP or PDF under 3 MB.
+- Translations are machine made.
+- Company search can match a different firm with a similar name.
+
+## Future scope
+Email deadline reminders and more languages.
+
+## Accuracy
+30 made-up offers (15 scam, 15 genuine) in `evals/cases.mjs`. Rules only, without Gemini or web search: **26 of 30 correct**, 11 of 15 scams caught, no false alarms. The cases were written by the same assistant that helped write the rules, and the rules were tuned on these cases, so treat this as a regression check, not real-world accuracy.
+
+    node eval.mjs
+    node --env-file=.env.local eval.mjs --gemini
+
+Verify also asks one question when the company name is missing or the result is borderline, and Opportunity hunter shows each step as it happens.
