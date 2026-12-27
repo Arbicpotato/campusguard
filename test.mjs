@@ -57,3 +57,15 @@ assert.equal(nextQuestion('Acme', [{ points: 2, reason: 'x' }]).key, 'paid');
 assert.equal(nextQuestion('Acme', [{ points: 2, reason: 'x' }], { paid: 'no' }).key, 'interview');
 assert.equal(nextQuestion('Acme', [{ points: 4, reason: 'x' }]), null);
 console.log('All tests passed');
+// The planner keeps only known actions, and falls back to keywords when the AI fails
+const { plan } = await import('./lib/plan.js');
+assert.deepEqual((await plan('x', async () => ({ actions: ['check_scam', 'delete_all'] }))).actions, ['check_scam']);
+assert.deepEqual((await plan('You are selected for an internship', async () => { throw new Error('down'); })).actions, ['check_scam']);
+assert.deepEqual((await plan('Scholarship: last date 5 January', async () => null)).actions, ['check_eligibility']);
+// Email domain: only a definite "no mail server" counts
+const { acceptsMail } = await import('./lib/link.js');
+const fail = code => async () => { throw Object.assign(new Error(), { code }); };
+assert.equal(await acceptsMail('a.in', async () => [{ exchange: 'mx.a.in' }]), true);
+assert.equal(await acceptsMail('a.in', fail('ENOTFOUND')), false);
+assert.equal(await acceptsMail('a.in', fail('ETIMEOUT')), null);
+console.log('Agent and email tests passed');

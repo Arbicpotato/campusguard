@@ -1,5 +1,5 @@
 import { requireUser } from '../../../lib/require-user.js';
-import { openLink, firstLink, domainAge } from '../../../lib/link.js';
+import { openLink, firstLink, domainAge, acceptsMail } from '../../../lib/link.js';
 import { extract, applyRules, level, domainFlag, SIGNS_PROMPT, root, isFreeMail, nextQuestion } from '../../../lib/verify.js';
 import { askLLM } from '../../../lib/llm.js';
 import { search, isLive } from '../../../lib/search.js';
@@ -73,6 +73,14 @@ export async function POST(request) {
           return { host: page.host, page: page.text.slice(0, 500) };
         };
         const mail = info.email.includes('@') && !isFreeMail(info.email) ? info.email.split('@')[1].toLowerCase() : '';
+        if (mail) extra.check_email_domain = async why => {
+          send({ step: `Checking whether ${mail} can receive email` });
+          const ok = await acceptsMail(mail);
+          if (ok === false) flags.push({ points: 2, reason: `Email domain ${mail} has no mail server` });
+          note({ title: 'Checked the email domain', why, points: ok === false ? 2 : 0,
+            found: ok === null ? `Could not look up ${mail}.` : ok ? `${mail} can receive email.` : `${mail} has no mail server.` });
+          return { domain: mail, acceptsMail: ok };
+        };
         if (mail || link) extra.check_domain_age = async why => {
           if (!mail && !linkHost) linkHost = (await openLink(link).catch(() => null))?.host || ''; // see past short links
           const host = mail || linkHost || new URL(/^https?:/i.test(link) ? link : 'https://' + link).hostname;

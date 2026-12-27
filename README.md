@@ -16,6 +16,7 @@ Students meet fake internship offers, confusing eligibility rules and missed dea
 ## Features
 | Module | What it does |
 |---|---|
+| **Agent** | Paste any offer or notice. The agent picks the check to run, then offers to save the deadline. |
 | **Verify** | Paste or upload an offer. Get a risk level, reasons, sources and a reply draft. |
 | **Qualify** | Paste or upload a notice. Each condition is checked against your profile. |
 | **Discover** | Searches `gov.in`, `nic.in` and `aicte-india.org` for schemes and internships. |
@@ -23,7 +24,7 @@ Students meet fake internship offers, confusing eligibility rules and missed dea
 | **History** | Reopens earlier checks without running them again. |
 | **Reports** | Students report scam offers. Reports appear only after review. |
 
-Verify can also open the offer's link (public addresses only), check domain age (under 180 days adds 2 points), search for registration records and flag UPI IDs (4 points). **Opportunity hunter** on Discover searches official sites, reads pages and drops what you do not qualify for.
+Verify can also open the offer's link (public addresses only), check domain age (under 180 days adds 2 points), search for registration records and flag UPI IDs (4 points). It also checks that the sender's email domain has a mail server (2 points if not). After a high-risk result it drafts a report, which is sent only if you approve it. **Opportunity hunter** on Discover searches official sites, reads pages and drops what you do not qualify for.
 
 Also included: a sample scam offer, live progress steps, Hindi and Marathi translation, WhatsApp sharing, a WhatsApp bot and a browser extension.
 
@@ -36,7 +37,7 @@ flowchart TD
   D --> E[AI picks the next check]
   E --> F[Official website, complaints or student reports]
   F --> E
-  E -- Finish or 6 steps --> H[Risk level, reasons, sources]
+  E -- Finish or 7 steps --> H[Risk level, reasons, sources]
 ```
 The AI chooses which checks to run and shows a reason for each. The risk level comes only from fixed rules. Gemini can also point out a payment request, a request for banking secrets or a no-interview selection, in any language, but it counts only if the words it quotes are in the message. The website check always runs, and if Gemini fails the standard searches run instead.
 
@@ -51,6 +52,7 @@ The AI chooses which checks to run and shows a reason for each. The risk level c
 | Email domain differs from the company website found | 2 |
 | Pressure to act quickly | 1 |
 | First contact on WhatsApp or Telegram | 1 |
+| Email domain has no mail server | 2 |
 | Google Form application | 1 |
 
 4 or more points is **High risk**, 2–3 is **Be careful**, below 2 is **No major red flags found**.

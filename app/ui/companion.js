@@ -7,6 +7,7 @@ const BOTS = { '/verify': 'yellow', '/qualify': 'red', '/discover': 'green', '/t
 // Frames in every bot sheet, left to right
 const REST = 0, BLINK = 1, TALK = 3, WAVE_A = 4, WAVE_B = 5, POINT = 6, WORRIED = 7;
 const PAGE_TIPS = {
+  '/assistant': 'Paste anything here and I will decide what to check.',
   '/verify': 'Paste the offer here, then press Check now.',
   '/qualify': 'Add your notice and I will help you check it.',
   '/discover': 'Search for schemes from here.',
@@ -23,6 +24,10 @@ const FAQ = {
   '/login': [
     ['Why sign in?', 'The checks and searches need an account, and your deadlines and history are saved to it.'],
     ['I am new here. What do I do?', 'Use Create a new account below the sign-in form.'],
+  ],
+  '/assistant': [
+    ['What does this do?', 'It picks the right check for your message and runs it.'],
+    ['Does it send anything by itself?', 'No report is sent until you approve it.'],
   ],
   '/verify': [
     ['How do I check an offer?', 'Paste the message, answer the questions you can and press Check now.'],
